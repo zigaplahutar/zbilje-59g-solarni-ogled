@@ -16,7 +16,7 @@ const mobile=matchMedia('(max-width:720px)').matches;
 renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.6:1.8));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
 const controls=new OrbitControls(cam,canvas);controls.enableDamping=false;controls.autoRotate=false;controls.minDistance=4.1;controls.maxDistance=66;controls.maxPolarAngle=1.49;controls.rotateSpeed=.65;controls.zoomSpeed=.84;controls.panSpeed=.57;controls.screenSpacePanning=true;
 const homePos=cv([26,-47,23.7]),homeTarget=cv([0,0,5.7]);
-let dirty=true,mode='orbit',yaw=0,pitch=0,ready=false,play=false,shade=false,lastT=0,playFloat=initial;const keys=new Set();const houseGroup=new T.Group();scene.add(houseGroup);
+let dirty=true,mode='orbit',yaw=0,pitch=0,ready=false,play=false,shade=true,lastT=0,playFloat=initial;const keys=new Set();const houseGroup=new T.Group();scene.add(houseGroup);
 controls.addEventListener('change',()=>{dirty=true});
 function orbitPose(p,target){controls.enabled=true;cam.position.copy(p);controls.target.copy(target);controls.update();dirty=true}
 orbitPose(homePos,homeTarget);
@@ -37,33 +37,75 @@ const skyMat=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{li
  #include <colorspace_fragment>
  }`});
 const sky=new T.Mesh(new T.SphereGeometry(970,36,23),skyMat);sky.frustumCulled=false;sky.renderOrder=-20;scene.add(sky);
-const fmtFrac=n=>String(n).replace('.',',');
-const actualHouse=[],overlay=[];const sunVector=V();let directScores=[];
-const treeCaps=site.trees.map(([x,y,z,h])=>({c:cv([x,y,z+h*.65]),rx:h*.215,ry:h*.32,rz:h*.22}));
-function hitCrown(p,dir){for(const {c,rx,ry,rz} of treeCaps){const x=(p.x-c.x)/rx,y=(p.y-c.y)/ry,z=(p.z-c.z)/rz,dx=dir.x/rx,dy=dir.y/ry,dz=dir.z/rz;const b=x*dx+y*dy+z*dz;if(b>=0)continue;let disc=b*b-(dx*dx+dy*dy+dz*dz)*(x*x+y*y+z*z-1);if(disc>=0)return true}return false}
-const ray=new T.Raycaster(),plus=V(),result=[];ray.near=.015;ray.far=75;
-function exposureState(){
- if(!shade||!ready)return;
- const elev=skyMat.uniforms.elev.value;let exposed=0;
- for(let i=0;i<overlay.length;i++){
-  const ob=overlay[i];let lit=0;
-  if(elev>0&&ob.n.dot(sunVector)>0)for(const pp of ob.samples){
-   ray.set(pp,sunVector);result.length=0;ray.intersectObjects(actualHouse,false,result);if(!result.length&&!hitCrown(pp,sunVector))lit++;
-  }
-  const f=lit/12;ob.mesh.material.color.setHex(f===1?0xffb540:(f>0?0xee894d:0x527fa7));if(f===1)exposed++;
- }
- $('litcount').textContent=exposed+' / '+overlay.length;
+const sunVector=V();
+const showExposure = {value: 1};
+const directBeam = {value: 0};
+
+// Read the same directional shadow map as the physical materials. Each fragment
+// has its own shadow visibility, including the boundary across a single cell.
+function addSunlightView(material, isPanel) {
+ const existingHook = material.onBeforeCompile;
+ material.onBeforeCompile = function(shader, renderer) {
+  existingHook.call(this, shader, renderer);
+  shader.uniforms.showExposure = showExposure;
+  shader.uniforms.directBeam = directBeam;
+  shader.fragmentShader = 'uniform float showExposure;\nuniform float directBeam;\n' + shader.fragmentShader;
+  shader.fragmentShader = shader.fragmentShader.replace('#include <colorspace_fragment>', `
+   #include <colorspace_fragment>
+   if (showExposure > 0.5) {
+    float visibility = 1.0;
+    #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
+     DirectionalLightShadow ss = directionalLightShadows[0];
+     visibility = getShadow(directionalShadowMap[0], ss.shadowMapSize, ss.shadowIntensity,
+                            ss.shadowBias, ss.shadowRadius, vDirectionalShadowCoord[0]);
+    #endif
+    float incidence = max(0.0, dot(nonPerturbedNormal, directionalLights[0].direction));
+    float strength = clamp(incidence * directBeam, 0.0, 1.0);
+    vec3 weak = vec3(.75,.33,.12);
+    vec3 mid = vec3(.99,.65,.15);
+    vec3 strong = vec3(1.0,.94,.54);
+    vec3 lit = mix(mix(weak, mid, smoothstep(0.0,.55,strength)),strong,smoothstep(.5,1.,strength));
+    vec3 tint = mix(vec3(.075,.17,.30),lit,visibility*smoothstep(0.,.018,strength));
+    float textureDetail = clamp(dot(diffuseColor.rgb,vec3(.21,.72,.07)),0.,1.);
+    tint *= .83 + .17*sqrt(textureDetail);
+    float sunlight = visibility * smoothstep(0.,.018,strength);
+    gl_FragColor.rgb = mix(gl_FragColor.rgb * mix(.44,1.,sunlight),tint,${isPanel ? '0.96' : '0.52'});
+    ${isPanel ? `
+     #ifdef USE_MAP
+      vec2 uv = vMapUv;
+      vec2 edgePx = min(uv,1.0-uv)/max(fwidth(uv),vec2(.0001));
+      float border = 1.0-smoothstep(.15,1.25,min(edgePx.x,edgePx.y));
+      vec2 cells = uv*vec2(6.,18.);
+      vec2 cellEdge = abs(fract(cells+.5)-.5) / max(fwidth(cells),vec2(.0001));
+      float grid = (1.-smoothstep(.05,.65,min(cellEdge.x,cellEdge.y))) * (1.-smoothstep(.15,.60,max(fwidth(cells.x),fwidth(cells.y))));
+      gl_FragColor.rgb *= 1.-.13*grid;
+      gl_FragColor.rgb = mix(gl_FragColor.rgb,mix(vec3(.48,.63,.74),vec3(.19,.15,.09),sunlight),.89*border);
+     #endif` : ''}
+
+   }
+  `);
+ };
+ material.customProgramCacheKey = () => isPanel ? 'exposure-panel-v1' : 'exposure-house-v1';
+ material.needsUpdate=true;
 }
 function solar(t){
  const points=sunData.points,ts=Number(t),low=Math.min(points.length-2,Math.max(0,Math.floor((ts-sunData.from)/2))),a=points[low],b=points[low+1],q=T.MathUtils.clamp((ts-a[0])/(b[0]-a[0]),0,1),mix=i=>a[i]+(b[i]-a[i])*q;
  sunVector.set(mix(1),mix(3),-mix(2)).normalize();const alt=mix(4),z=sunVector.y,k=T.MathUtils.clamp(z*2.7,0,1);sun.target.position.set(0,4,0);sun.position.copy(sunVector).multiplyScalar(63).add(sun.target.position);
- sun.color.setRGB(1,.55+.40*k,.30+.55*k);sun.intensity=3.12*(1-Math.exp(-Math.max(0,z)*5.2));sun.castShadow=z>.013;
+ sun.color.setRGB(1,.55+.40*k,.30+.55*k);sun.intensity=3.12*(1-Math.exp(-Math.max(0,z)*5.2));// Approximate clear-sky direct beam relative to a perpendicular surface at solar zenith.
+ const mass = 1 / (Math.max(0,z) + .50572 * Math.pow(Math.max(1,alt + 6.07995),-1.6364));
+ directBeam.value = z > 0 ? Math.min(1,Math.exp(-.14*(mass-1))) : 0;
  hemi.intensity=.38+.63*k;hemi.color.setRGB(.83+.12*k,.79+.17*k,.81+.19*k);hemi.groundColor.setHex(0x88836e);scene.environmentIntensity=.38+.32*k;
  skyMat.uniforms.lightDir.value.copy(sunVector);skyMat.uniforms.elev.value=z;scene.fog.color.setHex(k>.45?0xcad5d1:0xdcbd9d);
  $('clock').textContent=clock(t);$('solarpos').textContent='Višina '+Math.round(alt)+'°  ·  Azimut '+Math.round(mix(5))+'°';slider.style.setProperty('--p',100*(t-sunData.from)/(sunData.to-sunData.from)+'%');slider.setAttribute('aria-valuetext',clock(t)+' CEST');
- exposureState();renderer.shadowMap.needsUpdate=true;dirty=true;
+ renderer.shadowMap.needsUpdate=true;dirty=true;
 }
-function showOverlay(b){shade=b;$('shade').setAttribute('aria-pressed',String(b));$('legend').hidden=!b;for(const a of overlay)a.mesh.visible=b;exposureState();dirty=true}
+function showOverlay(enabled){
+ shade=enabled;
+ showExposure.value=enabled ? 1 : 0;
+ $('shade').setAttribute('aria-pressed',String(enabled));
+ $('legend').hidden=!enabled;
+ dirty=true;
+}
 $('shade').onclick=()=>showOverlay(!shade);
 function playSun(b){play=b;$('play').setAttribute('aria-pressed',String(b));$('play').setAttribute('aria-label',b?'Ustavi potek dneva':'Predvajaj potek dneva');$('playIcon').setAttribute('d',b?'M8 5v14M16 5v14':'m8 5 11 7-11 7z');playFloat=Number(slider.value);if(b&&playFloat>=sunData.to)playFloat=sunData.from}
 $('play').onclick=()=>playSun(!play);slider.addEventListener('input',()=>{playSun(false);solar(+slider.value)});
@@ -107,21 +149,20 @@ async function load(){
  const exr=new EXRLoader().parse(lighting);const hdr=new T.DataTexture(exr.data,exr.width,exr.height,T.RGBAFormat,exr.type);hdr.mapping=T.EquirectangularReflectionMapping;hdr.colorSpace=T.LinearSRGBColorSpace;hdr.needsUpdate=true;
  const pm=new T.PMREMGenerator(renderer);scene.environment=pm.fromEquirectangular(hdr).texture;hdr.dispose();pm.dispose();
  const gltf=await new GLTFLoader().parseAsync(model, new URL('./assets/', import.meta.url).href);houseGroup.add(gltf.scene);
+ const mappedMaterials=new Set();
  gltf.scene.traverse(o=>{if(!o.isMesh)return;
   let a=o,words=[];while(a&&a!==houseGroup){words.push(a.name);a=a.parent}const name=words.join(' ').toLowerCase();
   const distant=name.includes('krajina')||name.includes('obzorje');const groundpiece=/trata|tlakovano|prodni_pas|oddaljeno/.test(name);
   o.castShadow=!distant&&!groundpiece;o.receiveShadow=!distant;
-  if(/strešina|ometane|slemenjaki|dimniki|ovire_nizka|stresna_okna|zaključki/.test(name))actualHouse.push(o);
-  const ms=Array.isArray(o.material)?o.material:[o.material];for(const m of ms){if(m.map)m.map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());if(m.name.includes('Listni šopi')){m.alphaTest=.48;m.transparent=false;m.depthWrite=true;m.side=T.DoubleSide;m.needsUpdate=true}}
+  const ms=Array.isArray(o.material)?o.material:[o.material];for(const m of ms){const panel=m.name.startsWith('PV ·');
+   const building=panel || /^(Apnena fasada|Cokel ·|Betonska kritina|Ravna streha|Slemenjak|Dimniški plašč|Strešna zasteklitev)/.test(m.name);
+   if(building && !mappedMaterials.has(m)){addSunlightView(m,panel);mappedMaterials.add(m);}
+   if(m.map)m.map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());if(m.name.includes('Listni šopi')){m.alphaTest=.48;m.transparent=false;m.depthWrite=true;m.side=T.DoubleSide;m.needsUpdate=true}}
  });
  houseGroup.updateMatrixWorld(true);
- for(const p of mods){
-  const [w,h]=p.size,u=cv(p.u),v=cv(p.v),n=cv(p.normal),c=cv(p.center);const mesh=new T.Mesh(new T.PlaneGeometry(w-.027,h-.027),new T.MeshBasicMaterial({color:0xffb540,transparent:true,opacity:.82,side:T.DoubleSide,depthWrite:false,toneMapped:false}));
-  mesh.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(u,v,n));mesh.position.copy(c).addScaledVector(n,.037);mesh.visible=false;mesh.renderOrder=2;scene.add(mesh);const samples=[];for(const a of [-.37,-.12,.12,.37])for(const b of [-.32,0,.32])samples.push(c.clone().addScaledVector(u,w*a).addScaledVector(v,h*b).addScaledVector(n,.055));
-  overlay.push({mesh,n,samples})
- }
+ showOverlay(shade);
  ready=true;dirty=true;solar(+slider.value);sky.position.copy(cam.position);renderer.render(scene,cam);document.body.classList.add('ready');$('loading').hidden=true;
  // Read-only state used for local viewing diagnostics.
- window.zbiljeView=()=>({ready,mode,position:cam.position.toArray(),target:controls.target.toArray(),time:+slider.value,sun:sunVector.toArray(),modules:overlay.length,direct:shade?$('litcount').textContent:null});
+ window.zbiljeView=()=>({ready,mode,position:cam.position.toArray(),target:controls.target.toArray(),time:+slider.value,sun:sunVector.toArray(),modules:mods.length,exposure:shade});
 }
 load().catch(err=>{console.error(err);$('loadtext').textContent='3D se ni odprl. Ogled lahko odpreš v Chromu, Safariju ali Firefoxu.';$('fallback').hidden=false});
