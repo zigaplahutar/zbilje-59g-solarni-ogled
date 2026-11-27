@@ -38,75 +38,46 @@ const skyMat=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{li
  }`});
 const sky=new T.Mesh(new T.SphereGeometry(970,36,23),skyMat);sky.frustumCulled=false;sky.renderOrder=-20;scene.add(sky);
 const sunVector=V();
-const showExposure = {value: 1};
-const directBeam = {value: 0};
-
-// Read the same directional shadow map as the physical materials. Each fragment
-// has its own shadow visibility, including the boundary across a single cell.
-function addSunlightView(material, isPanel) {
+const enhanceShadows = {value: 1};
+function addShadowEmphasis(material, isPanel) {
  const existingHook = material.onBeforeCompile;
  material.onBeforeCompile = function(shader, renderer) {
   existingHook.call(this, shader, renderer);
-  shader.uniforms.showExposure = showExposure;
-  shader.uniforms.directBeam = directBeam;
-  shader.fragmentShader = 'uniform float showExposure;\nuniform float directBeam;\n' + shader.fragmentShader;
+  shader.uniforms.enhanceShadows = enhanceShadows;
+  shader.fragmentShader = 'uniform float enhanceShadows;\n' + shader.fragmentShader;
   shader.fragmentShader = shader.fragmentShader.replace('#include <colorspace_fragment>', `
    #include <colorspace_fragment>
-   if (showExposure > 0.5) {
-    float visibility = 1.0;
-    #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
+   #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0 && NUM_DIR_LIGHTS > 0
+    if (enhanceShadows > 0.5 && receiveShadow) {
      DirectionalLightShadow ss = directionalLightShadows[0];
-     visibility = getShadow(directionalShadowMap[0], ss.shadowMapSize, ss.shadowIntensity,
-                            ss.shadowBias, ss.shadowRadius, vDirectionalShadowCoord[0]);
-    #endif
-    float incidence = max(0.0, dot(nonPerturbedNormal, directionalLights[0].direction));
-    float strength = clamp(incidence * directBeam, 0.0, 1.0);
-    vec3 weak = vec3(.75,.33,.12);
-    vec3 mid = vec3(.99,.65,.15);
-    vec3 strong = vec3(1.0,.94,.54);
-    vec3 lit = mix(mix(weak, mid, smoothstep(0.0,.55,strength)),strong,smoothstep(.5,1.,strength));
-    vec3 tint = mix(vec3(.075,.17,.30),lit,visibility*smoothstep(0.,.018,strength));
-    float textureDetail = clamp(dot(diffuseColor.rgb,vec3(.21,.72,.07)),0.,1.);
-    tint *= .83 + .17*sqrt(textureDetail);
-    float sunlight = visibility * smoothstep(0.,.018,strength);
-    gl_FragColor.rgb = mix(gl_FragColor.rgb * mix(.44,1.,sunlight),tint,${isPanel ? '0.96' : '0.52'});
-    ${isPanel ? `
-     #ifdef USE_MAP
-      vec2 uv = vMapUv;
-      vec2 edgePx = min(uv,1.0-uv)/max(fwidth(uv),vec2(.0001));
-      float border = 1.0-smoothstep(.15,1.25,min(edgePx.x,edgePx.y));
-      vec2 cells = uv*vec2(6.,18.);
-      vec2 cellEdge = abs(fract(cells+.5)-.5) / max(fwidth(cells),vec2(.0001));
-      float grid = (1.-smoothstep(.05,.65,min(cellEdge.x,cellEdge.y))) * (1.-smoothstep(.15,.60,max(fwidth(cells.x),fwidth(cells.y))));
-      gl_FragColor.rgb *= 1.-.13*grid;
-      gl_FragColor.rgb = mix(gl_FragColor.rgb,mix(vec3(.48,.63,.74),vec3(.19,.15,.09),sunlight),.89*border);
-     #endif` : ''}
-
-   }
+     float visibility = getShadow(directionalShadowMap[0], ss.shadowMapSize, ss.shadowIntensity,
+                                  ss.shadowBias, ss.shadowRadius, vDirectionalShadowCoord[0]);
+     float facing = smoothstep(-0.05, 0.0, dot(nonPerturbedNormal, directionalLights[0].direction));
+     float shadeAmount = 1.0 - facing * visibility;
+     gl_FragColor.rgb *= mix(1.0, ${isPanel ? '0.66' : '0.74'}, shadeAmount);
+    }
+   #endif
   `);
  };
- material.customProgramCacheKey = () => isPanel ? 'exposure-panel-v1' : 'exposure-house-v1';
- material.needsUpdate=true;
+ material.customProgramCacheKey = () => isPanel ? 'neutral-shadow-panel-v1' : 'neutral-shadow-house-v1';
+ material.needsUpdate = true;
 }
 function solar(t){
  const points=sunData.points,ts=Number(t),low=Math.min(points.length-2,Math.max(0,Math.floor((ts-sunData.from)/2))),a=points[low],b=points[low+1],q=T.MathUtils.clamp((ts-a[0])/(b[0]-a[0]),0,1),mix=i=>a[i]+(b[i]-a[i])*q;
  sunVector.set(mix(1),mix(3),-mix(2)).normalize();const alt=mix(4),z=sunVector.y,k=T.MathUtils.clamp(z*2.7,0,1);sun.target.position.set(0,4,0);sun.position.copy(sunVector).multiplyScalar(63).add(sun.target.position);
  sun.color.setRGB(1,.55+.40*k,.30+.55*k);sun.intensity=3.12*(1-Math.exp(-Math.max(0,z)*5.2));// Approximate clear-sky direct beam relative to a perpendicular surface at solar zenith.
- const mass = 1 / (Math.max(0,z) + .50572 * Math.pow(Math.max(1,alt + 6.07995),-1.6364));
- directBeam.value = z > 0 ? Math.min(1,Math.exp(-.14*(mass-1))) : 0;
  hemi.intensity=.38+.63*k;hemi.color.setRGB(.83+.12*k,.79+.17*k,.81+.19*k);hemi.groundColor.setHex(0x88836e);scene.environmentIntensity=.38+.32*k;
  skyMat.uniforms.lightDir.value.copy(sunVector);skyMat.uniforms.elev.value=z;scene.fog.color.setHex(k>.45?0xcad5d1:0xdcbd9d);
  $('clock').textContent=clock(t);$('solarpos').textContent='Višina '+Math.round(alt)+'°  ·  Azimut '+Math.round(mix(5))+'°';slider.style.setProperty('--p',100*(t-sunData.from)/(sunData.to-sunData.from)+'%');slider.setAttribute('aria-valuetext',clock(t)+' CEST');
  renderer.shadowMap.needsUpdate=true;dirty=true;
 }
-function showOverlay(enabled){
+function setShadowEmphasis(enabled){
  shade=enabled;
- showExposure.value=enabled ? 1 : 0;
+ enhanceShadows.value=enabled ? 1 : 0;
  $('shade').setAttribute('aria-pressed',String(enabled));
- $('legend').hidden=!enabled;
  dirty=true;
 }
-$('shade').onclick=()=>showOverlay(!shade);
+$('shade').onclick=()=>setShadowEmphasis(!shade);
 function playSun(b){play=b;$('play').setAttribute('aria-pressed',String(b));$('play').setAttribute('aria-label',b?'Ustavi potek dneva':'Predvajaj potek dneva');$('playIcon').setAttribute('d',b?'M8 5v14M16 5v14':'m8 5 11 7-11 7z');playFloat=Number(slider.value);if(b&&playFloat>=sunData.to)playFloat=sunData.from}
 $('play').onclick=()=>playSun(!play);slider.addEventListener('input',()=>{playSun(false);solar(+slider.value)});
 function ground(x,z){const t=site.terrain,m=t.z.length-1,u=T.MathUtils.clamp((x-t.lo)/t.step,0,m-.001),v=T.MathUtils.clamp((-z-t.lo)/t.step,0,m-.001),i=Math.floor(u),j=Math.floor(v),du=u-i,dv=v-j;return (1-dv)*((1-du)*t.z[j][i]+du*t.z[j][i+1])+dv*((1-du)*t.z[j+1][i]+du*t.z[j+1][i+1])}
@@ -156,11 +127,11 @@ async function load(){
   o.castShadow=!distant&&!groundpiece;o.receiveShadow=!distant;
   const ms=Array.isArray(o.material)?o.material:[o.material];for(const m of ms){const panel=m.name.startsWith('PV ·');
    const building=panel || /^(Apnena fasada|Cokel ·|Betonska kritina|Ravna streha|Slemenjak|Dimniški plašč|Strešna zasteklitev)/.test(m.name);
-   if(building && !mappedMaterials.has(m)){addSunlightView(m,panel);mappedMaterials.add(m);}
+   if(building && !mappedMaterials.has(m)){addShadowEmphasis(m,panel);mappedMaterials.add(m);}
    if(m.map)m.map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());if(m.name.includes('Listni šopi')){m.alphaTest=.48;m.transparent=false;m.depthWrite=true;m.side=T.DoubleSide;m.needsUpdate=true}}
  });
  houseGroup.updateMatrixWorld(true);
- showOverlay(shade);
+ setShadowEmphasis(shade);
  ready=true;dirty=true;solar(+slider.value);sky.position.copy(cam.position);renderer.render(scene,cam);document.body.classList.add('ready');$('loading').hidden=true;
  // Read-only state used for local viewing diagnostics.
  window.zbiljeView=()=>({ready,mode,position:cam.position.toArray(),target:controls.target.toArray(),time:+slider.value,sun:sunVector.toArray(),modules:mods.length,exposure:shade});
