@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="sl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f2f1e9">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Interaktivna predstavitev sončne elektrarne 11,76 kWp s hranilnikom 32 kWh na naslovu Zgornji Hotič 18C. 3D model, streha, okolica in podatki iz ponudbe.">
+  <title>Zgornji Hotič 18C · Solar Studio</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23294d40'/%3E%3Cpath d='M12 34 31 17l19 17M18 29v21h26V29' fill='none' stroke='%23f8f7f0' stroke-width='3' stroke-linejoin='round'/%3E%3Ccircle cx='49' cy='15' r='6' fill='%23ad8148'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></symbol>
+    <symbol id="i-house" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v11h14V9M9 20v-7h6v7"/></symbol>
+    <symbol id="i-roof" viewBox="0 0 24 24"><path d="m3 13 9-9 9 9-9 7-9-7Zm9-9v16M3 13l9-2 9 2"/></symbol>
+    <symbol id="i-top" viewBox="0 0 24 24"><path d="m3 12 9-6 9 6-9 6-9-6ZM7 9l10 6M7 15l10-6"/></symbol>
+    <symbol id="i-landscape" viewBox="0 0 24 24"><path d="m2 19 6-9 5 7 3-5 6 7H2ZM16 5h.01"/><circle cx="16" cy="5" r="2"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 24 24"><path d="m5 4-2 13h18L19 4H5ZM5 10h14M10 4l-.7 13M14 4l.7 13M9 21h6m-3-4v4"/></symbol>
+    <symbol id="i-ruler" viewBox="0 0 24 24"><path d="m4 15 11-11 5 5L9 20l-5-5Zm6-6 2 2m1-5 2 2m-8 4 2 2"/></symbol>
+    <symbol id="i-lidar" viewBox="0 0 24 24"><path d="M5 5h.01M12 5h.01M19 5h.01M5 12h.01M12 12h.01M19 12h.01M5 19h.01M12 19h.01M19 19h.01" stroke-width="3"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="m12 3 6 8h-3l5 7H4l5-7H6l6-8Zm0 15v4"/></symbol>
+    <symbol id="i-battery" viewBox="0 0 24 24"><rect x="3" y="6" width="17" height="12" rx="2"/><path d="M23 10v4M10 9l-2 3h6l-2 3"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-13h-7l1-7Z"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 6h4l2-3h4l2 3h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></symbol>
+    <symbol id="i-fullscreen" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.01"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m8 4 8 8-8 8"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 4 12 8-12 8V4Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-tour" viewBox="0 0 24 24"><path d="M9 18c-4-.5-7-2-7-4s4.5-4 10-4 10 2 10 4-3 3.5-7 4M8 4l8 4-8 4V4Z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 3h7v7m0-7L10 14M10 3H3v18h18v-7"/></symbol>
+  </defs></svg>
+
+  <main id="viewport" aria-label="Interaktivna predstavitev sončne elektrarne">
+    <canvas id="view" tabindex="0" aria-label="3D prikaz hiše. Povlecite za vrtenje in zavrtite kolešček za približavo."></canvas>
+    <div class="viewport-shade" aria-hidden="true"></div>
+
+    <header class="project-heading">
+      <a class="wordmark" href="../" aria-label="Solar Studio, referenčni projekt Zbilje"><span class="brand-mark" aria-hidden="true"><svg><use href="#i-sun"/></svg></span> SOLAR STUDIO <span class="wordmark-separator">/</span> <span class="wordmark-caption">PREDSTAVITEV</span></a>
+      <h1>Zgornji Hotič <span>18C</span></h1>
+      <div class="address-line"><span>1270 Litija</span><span class="separator-dot"></span><span class="power-badge"><span class="status-dot"></span>MFE 11,76 kWp</span></div>
+    </header>
+
+    <div class="top-tools" role="group" aria-label="Orodja predstavitve">
+      <button id="tour-button" class="icon-button tour-button" title="Voden pogled s kamero" aria-label="Začni voden pogled s kamero" aria-pressed="false"><svg><use href="#i-tour"/></svg><span>Ogled</span></button>
+      <button id="screenshot-button" class="icon-button" title="Shrani trenutni pogled" aria-label="Shrani trenutni pogled kot sliko"><svg><use href="#i-camera"/></svg></button>
+      <button id="fullscreen-button" class="icon-button" title="Celozaslonski prikaz" aria-label="Celozaslonski prikaz" aria-pressed="false"><svg><use href="#i-fullscreen"/></svg></button>
+      <button id="panel-toggle" class="icon-button panel-toggle" title="Podatki o projektu" aria-label="Prikaži podatke o projektu" aria-expanded="true" aria-controls="project-panel"><svg><use href="#i-info"/></svg></button>
+    </div>
+
+    <aside id="project-panel" class="project-panel glass" aria-label="Podatki o projektu">
+      <button id="sheet-toggle" class="sheet-toggle" aria-expanded="true" aria-controls="panel-body"><span class="sheet-grip" aria-hidden="true"></span><span class="sheet-title">Projekt v številkah <span>11,76 kWp · 32 kWh</span></span><svg aria-hidden="true"><use href="#i-chevron"/></svg></button>
+      <div class="panel-topline"><span class="eyebrow">VAŠA SONČNA ELEKTRARNA</span><button id="panel-close" class="plain-icon" aria-label="Skrij podatke o projektu"><svg><use href="#i-close"/></svg></button></div>
+      <div id="panel-body" class="panel-body">
+        <div class="panel-tabs" role="tablist" aria-label="Vsebina predstavitve">
+          <button role="tab" id="tab-project" aria-controls="content-project" aria-selected="true" tabindex="0">Projekt</button>
+          <button role="tab" id="tab-energy" aria-controls="content-energy" aria-selected="false" tabindex="-1">Energija</button>
+          <button role="tab" id="tab-measurement" aria-controls="content-measurement" aria-selected="false" tabindex="-1">Izmera</button>
+          <button role="tab" id="tab-sources" aria-controls="content-sources" aria-selected="false" tabindex="-1">Viri</button>
+        </div>
+        <div class="panel-scroll">
+          <section id="content-project" role="tabpanel" aria-labelledby="tab-project" tabindex="0">
+            <p class="panel-kicker">Energija, načrtovana za vaš dom.</p>
+            <div class="hero-metric"><span class="metric-caption">MOČ SONČNE ELEKTRARNE</span><div>11,76 <span>kWp</span></div><p>24 modulov LONGi Hi-MO X10</p></div>
+            <div class="metric-pair">
+              <div><svg><use href="#i-panel"/></svg><strong>490 <small>W</small></strong><span>moč posameznega modula</span></div>
+              <div><svg><use href="#i-battery"/></svg><strong>32 <small>kWh</small></strong><span>nazivna kapaciteta baterij</span></div>
+            </div>
+            <button id="energy-summary" class="energy-summary" aria-label="Odpri razlago ocene letne proizvodnje"><strong>12.630 <small>kWh/leto</small></strong><span>Ocena iz simulacije v prilogi <svg><use href="#i-chevron"/></svg></span></button>
+            <div class="roof-distribution"><div><span class="compass-tag">V / SV</span><strong>8 modulov</strong><small>3,92 kWp</small></div><div><span class="compass-tag">Z / JZ</span><strong>16 modulov</strong><small>7,84 kWp</small></div></div>
+            <p class="source-note">Razpored 8 + 16 je prenesen iz načrta v prilogi, str. 6 in 9.</p>
+            <h2 class="section-title">Oprema po ponudbi</h2>
+            <div class="equipment-list">
+              <details open><summary><span class="equipment-icon"><svg><use href="#i-panel"/></svg></span><span><b>LONGi Hi-MO X10</b><small>24 × 490 W · črn okvir</small></span><svg class="details-chevron"><use href="#i-chevron"/></svg></summary><div class="equipment-details"><p>LR7-54HVH-490M Explorer</p><dl><div><dt>Mere modula</dt><dd>1.800 × 1.134 × 30 mm</dd></div><div><dt>Učinkovitost</dt><dd>24 %</dd></div><div><dt>Masa modula</dt><dd>21,6 kg</dd></div><div><dt>Jamstvo za izdelek / moč</dt><dd>15 / 30 let</dd></div></dl></div></details>
+              <details><summary><span class="equipment-icon"><svg><use href="#i-bolt"/></svg></span><span><b>Deye, hibridni razsmernik</b><small>15 kW · trifazni · 2 MPPT</small></span><svg class="details-chevron"><use href="#i-chevron"/></svg></summary><div class="equipment-details"><p>SUN-15K-SG05LP3-EU-SM2</p><dl><div><dt>Število</dt><dd>1</dd></div><div><dt>Komunikacija</dt><dd>Wi-Fi</dd></div><div><dt>Baterijski sistem</dt><dd>48 V</dd></div><div><dt>Jamstvo v ponudbi</dt><dd>10 let</dd></div></dl></div></details>
+              <details><summary><span class="equipment-icon"><svg><use href="#i-battery"/></svg></span><span><b>Deye SE-F16-Max</b><small>2 × 16 kWh · hranilnik energije</small></span><svg class="details-chevron"><use href="#i-chevron"/></svg></summary><div class="equipment-details"><dl><div><dt>Skupna nazivna kapaciteta</dt><dd>32 kWh</dd></div><div><dt>Napetost</dt><dd>51,2 V</dd></div><div><dt>Zaščita</dt><dd>IP65</dd></div><div><dt>Oprema</dt><dd>LCD in ogrevanje</dd></div><div><dt>Jamstvo v ponudbi</dt><dd>10 let</dd></div></dl><p>To je nazivna kapaciteta. Dejanska uporabna energija je odvisna od nastavitev in obratovanja.</p></div></details>
+              <details><summary><span class="equipment-icon"><svg><use href="#i-roof"/></svg></span><span><b>Optimizacija in konstrukcija</b><small>Deye SUN-XL02-B · K2 systems</small></span><svg class="details-chevron"><use href="#i-chevron"/></svg></summary><div class="equipment-details"><dl><div><dt>Optimizatorji</dt><dd>24 × Deye SUN-XL02-B</dd></div><div><dt>Nadzor</dt><dd>Deye LV + SUN-XL20-B</dd></div><div><dt>Podkonstrukcija</dt><dd>K2 systems</dd></div><div><dt>Predvidena kritina</dt><dd>Betonska / opečnata</dd></div></dl><p>Vključeni so zaščitna AC/DC omarica, prilagoditev otočnega obratovanja in dodatni preboj. Natančne trase ter mesta opreme se določijo pri izvedbi.</p></div></details>
+            </div>
+            <div class="quiet-callout"><svg><use href="#i-info"/></svg><p><strong>Ponudba in izračun uporabljata različno opremo.</strong> Tu je prikazana ponujena oprema Deye. Energetski podatki so ocene iz priložene simulacije SolarEdge.</p></div>
+            <details class="cost-details"><summary>Vrednost po ponudbi <svg><use href="#i-chevron"/></svg></summary><div><dl class="data-list"><div><dt>Z gotovinskim popustom</dt><dd>18.194,78 €</dd></div><div><dt>Vrednost pri financiranju</dt><dd>20.675,89 €</dd></div></dl><p class="source-note">Z DDV, po ponudbi z dne 8. 12. 2026, str. 2. Pogoji financiranja in upravičenost do subvencije niso preverjeni v tej predstavitvi.</p></div></details>
+            <p class="source-note end-note">Vir: ponudba z dne 8. 12. 2026, str. 1–4. Garancije veljajo pod pogoji ponudnika in proizvajalca.</p>
+          </section>
+
+          <section id="content-energy" role="tabpanel" aria-labelledby="tab-energy" tabindex="0" hidden>
+            <div class="section-tag"><span></span>SIMULACIJA IZ PRILOGE</div>
+            <div class="hero-metric energy-metric"><span class="metric-caption">OCENJENA UPORABNA PROIZVODNJA</span><div>12.630 <span>kWh/leto</span></div><p>Ocena iz priloženega poročila SolarEdge Designer.</p></div>
+            <div class="quiet-callout important-note slope-note"><svg><use href="#i-ruler"/></svg><p><strong>LiDAR ≈ 40° · simulacija v prilogi 30°.</strong> Letna ocena še ni preračunana za izmerjeni naklon strehe in ponujeno opremo Deye.</p></div>
+            <div class="energy-ring-card"><div class="energy-ring" role="img" aria-label="66 odstotkov letne porabe pokrite s sončno elektrarno in baterijo v priloženi simulaciji"><div><strong>66<span>%</span></strong><small>pokritje porabe</small></div></div><div class="ring-explanation"><strong>Več lastne energije skozi dan.</strong><p>Delež porabe, ki ga po simulaciji pokrijeta elektrarna in hranilnik.</p><span><i class="legend-own"></i>66 % lastna energija</span><span><i class="legend-grid"></i>34 % omrežje</span></div></div>
+            <dl class="data-list energy-list"><div><dt>Predpostavljena letna poraba</dt><dd>12.500 kWh</dd></div><div><dt>Celotna proizvodnja v poročilu</dt><dd>12.706 kWh</dd></div><div><dt>Oddaja v omrežje</dt><dd>4.390 kWh</dd></div><div><dt>Največja dosežena AC moč v simulaciji</dt><dd>10 kW</dd></div></dl>
+            <h2 class="section-title">Še nekaj zanimivih številk</h2>
+            <div class="fact-cards"><div><span class="fact-number">34,6 <small>kWh</small></span><p>Povprečna dnevna proizvodnja iz letne ocene. Dejanska proizvodnja se s sezonami spreminja.</p></div><div><span class="fact-number">1.074 <small>kWh/kWp</small></span><p>Specifični letni donos: ocenjena uporabna proizvodnja na enoto nazivne moči.</p></div><div><span class="fact-number">49,0 <small>m²</small></span><p>Skupna površina 24 modulov brez razmakov in odmikov od robov strehe.</p></div></div>
+            <div class="quiet-callout important-note"><svg><use href="#i-info"/></svg><p><strong>Kako brati to oceno?</strong> Priloga računa z razsmernikoma SolarEdge in baterijama BYD; ponudba vsebuje Deye. To ni ponovno validiran izračun ponujenega sistema. Tudi prikaz gibanja senc ni izračun letnega izplena.</p></div>
+            <details class="method-details"><summary>Predpostavke priložene simulacije <svg><use href="#i-chevron"/></svg></summary><div><dl class="data-list"><div><dt>Vremenski podatki</dt><dd>Meteonorm 8.2</dd></div><div><dt>Vremenska postaja</dt><dd>Ljubljana, 22 km</dd></div><div><dt>Naklon v poročilu</dt><dd>30°</dd></div><div><dt>Azimuta v poročilu</dt><dd>79° in 259°</dd></div><div><dt>Izgube zaradi umazanije / snega</dt><dd>0 %</dd></div><div><dt>Nerazpoložljivost sistema</dt><dd>0 %</dd></div></dl><p class="source-note">Te vrednosti so predpostavke iz priloge. LiDAR izmera strehe je navedena ločeno v zavihku Izmera.</p></div></details>
+            <p class="source-note end-note">Vir: priloženo poročilo SolarEdge Designer, str. 6–11. Dnevna proizvodnja in specifični donos sta aritmetično izpeljana iz letne ocene.</p>
+          </section>
+
+          <section id="content-measurement" role="tabpanel" aria-labelledby="tab-measurement" tabindex="0" hidden>
+            <div class="section-tag"><span></span>GEOMETRIJA IZ PODATKOV</div>
+            <h2 class="editorial-title">Najprej hiša.<br>Potem elektrarna.</h2>
+            <p class="intro-copy">Streha in teren sta rekonstruirana iz geodetskih virov. Vključite mere ali LiDAR točke in si oglejte podlago 3D modela.</p>
+            <div class="measurement-actions"><button class="small-button" data-layer-shortcut="dimensions"><svg><use href="#i-ruler"/></svg>Prikaži mere</button><button class="small-button" data-layer-shortcut="points"><svg><use href="#i-lidar"/></svg>LiDAR točke</button></div>
+            <div class="quiet-callout important-note"><svg><use href="#i-ruler"/></svg><p><strong>Glavni strešini imata približno 40° naklona.</strong> Priložena energetska simulacija uporablja 30°. Izmerjeni in simulirani vrednosti sta zato prikazani ločeno.</p></div>
+            <div id="measurement-metrics" class="measurement-metrics"><p class="empty-state">Mere bodo prikazane po nalaganju.</p></div>
+            <div id="measurement-quality" class="quality-card" hidden></div>
+            <div id="roof-facets" hidden><h3 class="section-title">Posamezne strešine</h3><div id="roof-facet-list"></div></div>
+            <p id="measurement-note" class="source-note">LiDAR prikazuje stanje ob zajemu. Majhni preboji in detajli fasade niso enako zanesljivo določljivi kot večje strešne ploskve.</p>
+            <h3 class="section-title">Kaj model prikazuje</h3>
+            <div class="evidence-list"><div><span class="evidence-dot measured"></span><p><b>Strešne ploskve in teren</b><small>Geometrija, določena iz merilnih podatkov.</small></p></div><div><span class="evidence-dot document"></span><p><b>24 modulov in razdelitev 8 + 16</b><small>Prenos postavitve iz slikovne priloge ponudbe.</small></p></div><div><span class="evidence-dot visual"></span><p><b>Fasada, materiali in zasaditev</b><small>Vizualna rekonstrukcija; stopnja potrditve je odvisna od razpoložljivih posnetkov.</small></p></div></div>
+            <button class="text-link methodology-open">Več o natančnosti in metodologiji <svg><use href="#i-chevron"/></svg></button>
+          </section>
+
+          <section id="content-sources" role="tabpanel" aria-labelledby="tab-sources" tabindex="0" hidden>
+            <div class="section-tag"><span></span>SLEDLJIVA PREDSTAVITEV</div>
+            <h2 class="editorial-title">Vsak podatek<br>ima svojo podlago.</h2>
+            <div class="source-card"><span class="source-index">01</span><div><h3>Ponudba za MFE 11,76 kW</h3><p>8. december 2026 · 11 strani</p><small>Oprema, število modulov, hranilnik, jamstva in vrednosti so povzeti iz ponudbe. Izvirni dokument zaradi osebnih in poslovnih podatkov ni javno objavljen.</small></div></div>
+            <div class="source-card"><span class="source-index">02</span><div><h3>SolarEdge Designer</h3><p>Energetska simulacija v prilogi</p><small>Strani 6–11: proizvodnja, pokritje porabe, postavitev in predpostavke. Uporablja drugačno opremo kot ponudba Deye in naklon 30°, medtem ko LiDAR kaže približno 40°.</small></div></div>
+            <div class="source-card"><span class="source-index">03</span><div><h3>Geodetski podatki</h3><p>LiDAR, ortofoto in prostorski podatki</p><small>Merilna podlaga modela. Podrobnosti o zajemu in prileganju so v zavihku Izmera.</small><a href="https://www.e-prostor.gov.si/dostopi/javni-dostop/" target="_blank" rel="noopener noreferrer">GURS · javni dostop <svg><use href="#i-external"/></svg></a></div></div>
+            <div id="additional-sources"></div>
+            <div class="quiet-callout"><svg><use href="#i-sun"/></svg><p><strong>Sonce po lokalnem času.</strong> Prikaz uporablja lokacijo objekta, izbrani datum in časovni pas Europe/Ljubljana. Sence prikazujejo geometrijski odnos sonca do modela.</p></div>
+            <button class="text-link methodology-open">Metodologija in omejitve <svg><use href="#i-chevron"/></svg></button>
+            <p class="source-note end-note">Three.js · licenca MIT. Okoljska osvetlitev Spruit Sunrise, Greg Zaal / Poly Haven · CC0. <a href="./viri.txt" target="_blank" rel="noopener">Podrobni viri in podlaga izmere</a> · <a href="../viri.txt" target="_blank" rel="noopener">Licence prikazovalnika</a></p>
+          </section>
+        </div>
+      </div>
+    </aside>
+
+    <div class="layers glass" role="group" aria-label="Vidnost plasti">
+      <button data-layer="panels" class="layer-button" aria-pressed="true" title="Pokaži ali skrij sončne module"><svg><use href="#i-panel"/></svg><span>Moduli</span></button>
+      <button data-layer="dimensions" class="layer-button" aria-pressed="false" title="Pokaži ali skrij izmerjene dimenzije"><svg><use href="#i-ruler"/></svg><span>Mere</span></button>
+      <button data-layer="points" class="layer-button" aria-pressed="false" title="Pokaži ali skrij LiDAR točke"><svg><use href="#i-lidar"/></svg><span>LiDAR</span></button>
+      <button data-layer="context" class="layer-button" aria-pressed="true" title="Pokaži ali skrij okolico"><svg><use href="#i-tree"/></svg><span>Okolica</span></button>
+    </div>
+
+    <section class="sun-control glass" aria-label="Datum, čas in sence">
+      <div class="sun-control-top"><div class="sun-label"><svg><use href="#i-sun"/></svg><span>SONCE IN SENCE</span></div><span id="sun-position" class="sun-position">Lokalni čas · Slovenija</span></div>
+      <div class="sun-inputs"><label class="date-field"><span class="visually-hidden">Datum prikaza sonca</span><input id="sun-date" type="date" min="2020-01-01" max="2040-12-31" value="2026-06-21"></label><time id="sun-clock" class="sun-clock">13:00</time><span id="time-zone" class="time-zone">CEST</span><button id="sun-play" class="sun-play" aria-label="Predvajaj potek dneva" aria-pressed="false"><svg><use href="#i-play"/></svg></button></div>
+      <label class="time-slider-wrap"><span class="time-limit">05:00</span><input id="sun-time" type="range" min="300" max="1260" step="1" value="780" aria-label="Ura prikaza sonca" aria-valuetext="13:00 CEST"><span class="time-limit">21:00</span></label>
+      <div class="season-presets" role="group" aria-label="Značilni dnevi leta"><button data-date="03-21">Pomlad</button><button data-date="06-21" aria-pressed="true">Poletje</button><button data-date="09-21">Jesen</button><button data-date="12-21">Zima</button></div>
+    </section>
+
+    <nav class="view-controls glass" aria-label="Izberi pogled"><button data-view="home" aria-pressed="true"><svg><use href="#i-house"/></svg><span>Celota</span></button><button data-view="roof" aria-pressed="false"><svg><use href="#i-roof"/></svg><span>Streha</span></button><button data-view="top" aria-pressed="false"><svg><use href="#i-top"/></svg><span>Pogled od zgoraj</span></button><button data-view="site" aria-pressed="false"><svg><use href="#i-landscape"/></svg><span>Okolica</span></button></nav>
+    <p class="interaction-hint"><span class="mouse-symbol" aria-hidden="true"></span>Povleci za vrtenje · kolešček za približavo</p>
+    <div id="selection-card" class="selection-card glass" role="status" hidden></div>
+
+    <div id="loading" class="loading-card" role="status" aria-live="polite"><div class="loading-emblem"><svg><use href="#i-roof"/></svg></div><span class="eyebrow">ZGORNJI HOTIČ 18C</span><h2>Vaš projekt v novi perspektivi.</h2><p id="loadtext">Pripravljamo hišo, streho in okolico …</p><div class="loading-track"><span id="load-progress"></span></div><small>Interaktivna 3D predstavitev</small></div>
+    <div id="view-error" class="view-error" role="alert" hidden><h2>3D prikaz se ni naložil.</h2><p id="error-message">Osvežite stran ali jo odprite v brskalniku z vključeno strojno pospešitvijo.</p><button class="small-button" onclick="location.reload()">Poskusi znova</button></div>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </main>
+
+  <dialog id="methodology-dialog" aria-labelledby="methodology-title"><button id="methodology-close" class="plain-icon dialog-close" aria-label="Zapri metodologijo"><svg><use href="#i-close"/></svg></button><span class="eyebrow">O PREDSTAVITVI</span><h2 id="methodology-title">Lep prikaz.<br>Jasna podlaga.</h2><p>Predstavitev povezuje izmerjeno geometrijo, postavitev iz ponudbe in vizualno rekonstrukcijo. Te tri plasti imajo različno stopnjo natančnosti.</p><h3>Geometrija hiše in strehe</h3><p>Večje strešne ploskve in teren izhajajo iz geodetskih podatkov. V zavihku Izmera so prikazani razpoložljivi rezultati, datum zajema ter kakovost prileganja. Odstopanje ravnine od točk ni enako absolutni geodetski natančnosti; strešne robove, majhne ovire in morebitne poznejše spremembe je treba preveriti na objektu.</p><h3>Prenos modulov iz dokumenta</h3><p>Priloga določa 24 modulov, razdeljenih 8 + 16. Njihova razporeditev je prenesena iz slikovnega prikaza na rekonstruirano streho. PDF ne vsebuje merjenega vektorskega načrta, zato slikovni prenos sam po sebi ne potrjuje centimetrskih odmikov ali izvedbene primernosti.</p><h3>Fasada in okolica</h3><p>Materiali, fasadni detajli in oblikovanje okolice so vizualna rekonstrukcija na podlagi razpoložljivih posnetkov. Dekorativni elementi niso dodatna geodetska izmera. Položaj razsmernika, baterij in skritih kabelskih tras ni potrjen z dokumentom.</p><h3>Ponudba Deye, simulacija SolarEdge</h3><p>Ponudba vsebuje LONGi module ter opremo Deye. Priloženi energetski izračun uporablja opremo SolarEdge in BYD. Letna proizvodnja 12.630 kWh ter 66-odstotno pokritje porabe sta navedbi iz te priloge, ne nova validirana napoved sistema Deye.</p><h3>Sonce in sence</h3><p>Izbrani datum in ura določata položaj sonca za lokacijo objekta v časovnem pasu Europe/Ljubljana. Prikazane sence so geometrijska vizualizacija; ne vključujejo vremena, oblačnosti, električnih izgub in vseh drugih pogojev za izračun proizvodnje.</p><button id="methodology-done" class="primary-button">Nazaj na predstavitev</button></dialog>
+  <noscript><div class="no-script">Za interaktivni 3D ogled omogočite JavaScript v brskalniku.</div></noscript>
+  <script type="module" src="./scene.js"></script>
+</body>
+</html>

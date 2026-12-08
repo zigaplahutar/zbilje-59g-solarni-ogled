@@ -1,0 +1,352 @@
+{
+  "panels": [
+    {
+      "id": "W-R01",
+      "insideRoof": true,
+      "dormerCollisions": [],
+      "obstacleCollisions": [],
+      "edgeLengthsM": [
+        1.7999999999999994,
+        1.1339999999999981,
+        1.7999999999999994,
+        1.1339999999999981
+      ],
+      "planeClearanceM": 0.15
+    },
+    {
+      "id": "W-R02",
+      "insideRoof": true,
+      "dormerCollisions": [],
+      "obstacleCollisions": [],
+      "edgeLengthsM": [
+        1.7999999999999994,
+        1.134,
+        1.7999999999999994,
+        1.133999999999999
+      ],
+      "planeClearanceM": 0.15
+    },
+    {
+      "id": "W-R03",
+      "insideRoof": true,
+      "dormerCollisions": [],
+      "obstacleCollisions": [],
+      "edgeLengthsM": [
+        1.7999999999999996,
+        1.134,
+        1.7999999999999996,
+        1.134
+      ],
+      "planeClearanceM": 0.15
+    },
+    {
+      "id": "W-R04",
+      "insideRoof": true,
+      "dormerCollisions": [],
+      "obstacleCollisions": [],
+      "edgeLengthsM": [
+        1.7999999999999996,
+        1.134,
+        1.7999999999999996,
+        1.134
+      ],
+      "planeClearanceM": 0.15
+    },
+    {
+      "id": "W-R05",
+      "insideRoof": true,
+      "dormerCollisions": [],
+      "obstacleCollisions": [],
+      "edgeLengthsM": [
+        1.7999999999999996,
+        1.134,
+        1.7999999999999996,
+        1.134
+      ],
+      "planeClearanceM": 0.15
+    },
+    {
+      "id": "W-R06",
+      "insideRoof": true,
+      "dormerCollisions": [],
+      "obstacleCollisions": [],
+      "edgeLengthsM": [
+        1.7999999999999996,
+        1.134,
+        1.7999999999999996,
+        1.134
+      ],
+      "planeClearanceM": 0.15
+    },
+    {
+      "id": "W-R07",
+      "insideRoof": true,
+      "dormerCollisions": [],
+      "obstacleCollisions": [],
+      "edgeLengthsM": [
+        1.7999999999999996,
+        1.1339999999999997,
+        1.7999999999999996,
+        1.134
+      ],
+      "planeClearanceM": 0.15
+    },
+    {
+      "id": "W-R08",
+      "insideRoof": true,
+      "dormerCollisions": [],
+      "obstacleCollisions": [],
+      "edgeLengthsM": [
+        1.7999999999999996,
+        1.134,
+        1.7999999999999996,
+        1.134
+      ],
+      "planeClearanceM": 0.15
+    },
+    {
+      "id": "W-R09",
+      "insideRoof": true,
+      "dormerCollisions": [],
+      "obstacleCollisions": [],
+      "edgeLengthsM": [
+        1.7999999999999996,
+        1.134,
+        1.7999999999999996,
+        1.134
+      ],
+      "planeClearanceM": 0.15
+    },
+    {
+      "id": "W-R10",
+      "insideRoof": true,
+      "dormerCollisions": [],
+      "obstacleCollisions": [],
+      "edgeLengthsM": [
+        1.7999999999999996,
+        1.134,
+        1.7999999999999996,
+        1.134
+      ],
+      "planeClearanceM": 0.15
+    },
+    {
+      "id": "W-O01",
+      "insideRoof": true,
+      "dormerCollisions": [],
+      "obstacleCollisions": [],
+      "edgeLengthsM": [
+        1.7999999999999994,
+        1.1340000000000017,
+        1.7999999999999994,
+        1.1340000000000017
+      ],
+      "planeClearanceM": 0.15
+    },
+    {
+      "id": "W-O02",
+      "insideRoof": true,
+      "dormerCollisions": [],
+      "obstacleCollisions": [],
+      "edgeLengthsM": [
+        1.7999999999999996,
+        1.134,
+        1.7999999999999996,
+        1.134
+      ],
+      "planeClearanceM": 0.15
+    },
+    {
+      "id": "W-O03",
+      "insideRoof": true,
+      "dormerCollisions": [],
+      "obstacleCollisions": [],
+      "edgeLengthsM": [
+        1.7999999999999996,
+        1.134,
+        1.7999999999999996,
+        1.134
+      ],
+      "planeClearanceM": 0.15
+    },
+    {
+      "id": "W-O08",
+      "insideRoof": true,
+      "dormerCollisions": [],
+      "obstacleCollisions": [],
+      "edgeLengthsM": [
+        1.7999999999999996,
+        1.134,
+        1.7999999999999996,
+        1.134
+      ],
+      "planeClearanceM": 0.15
+    },
+    {
+      "id": "W-O09",
+      "insideRoof": true,
+      "dormerCollisions": [],
+      "obstacleCollisions": [],
+      "edgeLengthsM": [
+        1.8000000000000003,
+        1.134,
+        1.8000000000000003,
+        1.134
+      ],
+      "planeClearanceM": 0.15
+    },
+    {
+      "id": "W-O10",
+      "insideRoof": true,
+      "dormerCollisions": [],
+      "obstacleCollisions": [],
+      "edgeLengthsM": [
+        1.7999999999999994,
+        1.1339999999999997,
+        1.7999999999999996,
+        1.1340000000000001
+      ],
+      "planeClearanceM": 0.15
+    },
+    {
+      "id": "E-R01",
+      "insideRoof": true,
+      "dormerCollisions": [],
+      "obstacleCollisions": [],
+      "edgeLengthsM": [
+        1.8,
+        1.1339999999999992,
+        1.8,
+        1.1339999999999992
+      ],
+      "planeClearanceM": 0.15
+    },
+    {
+      "id": "E-R02",
+      "insideRoof": true,
+      "dormerCollisions": [],
+      "obstacleCollisions": [],
+      "edgeLengthsM": [
+        1.8,
+        1.1339999999999992,
+        1.8,
+        1.1339999999999992
+      ],
+      "planeClearanceM": 0.15
+    },
+    {
+      "id": "E-R03",
+      "insideRoof": true,
+      "dormerCollisions": [],
+      "obstacleCollisions": [],
+      "edgeLengthsM": [
+        1.8,
+        1.1339999999999995,
+        1.8000000000000003,
+        1.1339999999999992
+      ],
+      "planeClearanceM": 0.15
+    },
+    {
+      "id": "E-R04",
+      "insideRoof": true,
+      "dormerCollisions": [],
+      "obstacleCollisions": [],
+      "edgeLengthsM": [
+        1.7999999999999996,
+        1.1339999999999995,
+        1.8000000000000003,
+        1.1339999999999992
+      ],
+      "planeClearanceM": 0.15
+    },
+    {
+      "id": "E-R07",
+      "insideRoof": true,
+      "dormerCollisions": [],
+      "obstacleCollisions": [],
+      "edgeLengthsM": [
+        1.8000000000000003,
+        1.1339999999999997,
+        1.8000000000000012,
+        1.1339999999999995
+      ],
+      "planeClearanceM": 0.15
+    },
+    {
+      "id": "E-R08",
+      "insideRoof": true,
+      "dormerCollisions": [],
+      "obstacleCollisions": [],
+      "edgeLengthsM": [
+        1.8000000000000005,
+        1.134,
+        1.8000000000000012,
+        1.1339999999999997
+      ],
+      "planeClearanceM": 0.15
+    },
+    {
+      "id": "E-R09",
+      "insideRoof": true,
+      "dormerCollisions": [],
+      "obstacleCollisions": [],
+      "edgeLengthsM": [
+        1.8000000000000005,
+        1.134,
+        1.8000000000000012,
+        1.1339999999999997
+      ],
+      "planeClearanceM": 0.15
+    },
+    {
+      "id": "E-R10",
+      "insideRoof": true,
+      "dormerCollisions": [],
+      "obstacleCollisions": [],
+      "edgeLengthsM": [
+        1.8000000000000005,
+        1.134,
+        1.8000000000000007,
+        1.1339999999999997
+      ],
+      "planeClearanceM": 0.15
+    }
+  ],
+  "count": 24,
+  "roofSides": {
+    "west": 16,
+    "east": 8
+  },
+  "physicalModuleDimensionsM": [
+    1.8,
+    1.134,
+    0.03
+  ],
+  "noModuleOverlaps": true,
+  "allInsideMeasuredMainRoof": true,
+  "noDormerFootprintCollisions": true,
+  "noObstacleFootprintCollisions": true,
+  "layoutAccuracy": "Raster reconstruction from source PDF; not a vector or field-approved placement.",
+  "geometry": {
+    "roofAreaM2": 223.69994310927945,
+    "footprintAreaM2": 132.99765,
+    "buildingLengthM": 10.92001879848001,
+    "buildingWidthM": 8.79676652476401,
+    "mainRoofLengthM": 12.87,
+    "mainRoofWidthM": 11.059999999999999,
+    "ridgeHeightM": 7.932220012798806,
+    "eaveHeightM": 3.307341555475788,
+    "roofSlopeDeg": [
+      39.88142348797697,
+      39.93229799719957
+    ],
+    "pointCount": 7626,
+    "rmseM": 0.0420612,
+    "captureDate": "2024",
+    "sitePointCount": 1091339,
+    "edgeReviewM": 0.25,
+    "ridgeLengthM": 12.870001210961712
+  },
+  "sourceSurveyStatus": "LiDAR-and-POF reconstruction for presentation; not field or Designer approved"
+}

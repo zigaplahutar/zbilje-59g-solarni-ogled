@@ -1,0 +1,119 @@
+ZGORNJI HOTIČ 18C - VIRI IN PODLAGA 3D-PREDSTAVITVE
+Pripravljeno 8. decembra 2026.
+
+1. GEODETSKI VIRI
+
+Avtor geodetskih virov: Geodetska uprava Republike Slovenije (GURS).
+
+CLSS - ciklično lasersko skeniranje Slovenije, podatkovni sklop 2024.
+Metapodatkovni zapis za list SIHM1000_485_105 navaja leto 2024 in potrditev
+podatkov. Točen dan zajema v uporabljenih metapodatkih ni potrjen. Za model
+je bil obdelan oblak 1.091.339 točk na območju 160 x 160 m. Prikaz točk v
+brskalniku uporablja zmanjšan vzorec; barve so pripisane iz ortofota.
+https://clss.si/
+https://assets.flycom.si/slovenia/lidar/clss/2024/ce/ept.json
+
+POF - georeferencirani ortofoto istega lista in podatkovnega sklopa 2024,
+POF_485_105.tif. Izvorna velikost slikovne pike je 0,16 m. Iz njega izhajajo
+tekstura terena ter ročno preverjeni obrisi tlakov, trate, poti in zasaditve.
+Povečava slike ne pomeni večje izvorne ločljivosti.
+https://assets.flycom.si/clss/raw/09-celje/af/pof/POF_485_105.tif
+
+Kataster nepremičnin in register naslovov GURS, poizvedbe 8. decembra 2026.
+Izbran je objekt 1872 v katastrski občini 1835 Hotič. Tloris pri tleh iz
+TEREN_GEOM je ločen od obrisa strehe; napušči zato niso zamenjani z zidovi.
+https://ipi.eprostor.gov.si/wfs-si-gurs-kn/wfs
+https://www.e-prostor.gov.si/dostopi/javni-dostop/
+
+Vodoravni koordinatni sistem je EPSG:3794. Model uporablja lokalne odmike
+od E = 485422 m, N = 105649 m. Višine so relativne glede na lokalno referenco
+266,513 m v izvornem oblaku. Višinski datum v uporabljenih metapodatkih EPT
+ni neodvisno potrjen; teh nominalnih višin ne enačimo s katastrskimi višinami
+v drugem višinskem sistemu.
+
+2. KAJ JE IZMERJENO IN KAJ REKONSTRUIRANO
+
+Glavni strešini sta prilagojeni klasificiranim točkam LiDAR. Naklona sta
+približno 39,9° in 39,9°; prava azimuta približno 79,9° in 259,9°. Prikaz
+azimutov upošteva razliko med mrežnim in geografskim severom.
+
+Rekonstruirani glavni strešni ovoj meri približno 12,87 x 11,06 m. Mere
+glavnega zidnega dela hiše, približno 10,92 x 8,80 m, pomenijo drug obseg
+in ne vključujejo celotnega prizidka. Površina rekonstruiranih vidnih streh
+je približno 223,7 m², vključno s frčadama in nižjimi strehami.
+
+Prileganje glavnih ravnin ima pogojni RMSE približno 4,2 cm za izbrane
+točke v pasu 0,12 m od ravnine. To je kakovost prileganja izbranemu naboru,
+ne absolutna natančnost celotne hiše ali dokaz natančnosti robov. Robovi
+strehe, frčad in nižjih streh so regularizirana interpretacija LiDAR in POF;
+pred izvedbo jih je smiselno preveriti v pasu približno 0,25 m.
+
+Dimnik ob vzhodni frčadi je podprt z ujemanjem slike v prilogi in majhne
+skupine LiDAR točk: šest vršnih ter dve stranski točki. V modelu je visok
+približno 1,79 m nad osnovno strešino pri njegovem središču; vrh sega približno
+0,57 m nad sleme. Prikazani presek približno 0,55 x 0,37 m je rekonstrukcija
+iz redkih točk, ne izmerjen zidarski presek. Oblika kape ni zanesljivo določena.
+
+Višine in položaji večjih površin izhajajo iz merilnih virov. Okna, vrata,
+fasadni materiali, profili kritine, žlebovi in položaji stebrov nadstreška so
+vizualni detajli. Višine živih mej so približne ocene iz klasificiranih točk.
+Nerazpoznavni predmeti na vrtu ali terasi niso obravnavani kot potrjena oprema.
+Model predstavlja stanje virov ob zajemu; poznejše spremembe niso potrjene.
+
+3. POSTAVITEV IN OPREMA IZ PONUDBE
+
+Podlaga je zasebna ponudba z dne 8. decembra 2026 z 11 stranmi. Oprema in
+dimenzije modulov so povzete s strani 1-2, postavitev s strani 6 in 9,
+energetska simulacija pa s strani 6-11. Izvirni PDF ni javno objavljen.
+
+24 modulov LONGi LR7-54HVH-490M Hi-MO X10 Explorer, vsak 490 W;
+skupna nazivna DC moč 11,76 kWp. Mere posameznega modula so
+1,800 x 1,134 x 0,030 m. Skupna površina modulov brez razmakov je 48,99 m².
+
+Zahod: 16 modulov - deset ob slemenu ter zunanji skupini treh na severu in
+treh na jugu. Vzhod: osem modulov - dve skupini po štiri. Smeri vzhod/zahod
+so poenostavljena poimenovanja strešin z zgoraj navedenima azimutoma.
+
+Položaji izhajajo iz perspektivno poravnane rastrske slike v PDF. Na merjeno
+streho so prenesena središča razporeditve, moduli pa obdržijo dejanske fizične
+mere. PDF ne vsebuje merjenega vektorskega načrta. Postavitev zato ni potrditev
+centimetrskih odmikov, montažne primernosti ali izvedbenega projekta. Montažni
+odmik in nosilni detajli so prikazni približki.
+
+Ponudba predvideva en hibridni razsmernik Deye 15 kW, dva hranilnika Deye
+SE-F16-Max po 16 kWh, 24 optimizatorjev Deye SUN-XL02-B ter konstrukcijo K2.
+32 kWh je nazivna kapaciteta hranilnikov, ne zagotovljena uporabna energija.
+
+4. ENERGETSKE ŠTEVILKE IN RAZLIKE V VIRU
+
+Priložena simulacija SolarEdge Designer uporablja dva razsmernika SolarEdge,
+bateriji BYD, optimizatorje SolarEdge in naklon strehe 30°. To se razlikuje
+od ponujene opreme Deye in naklona približno 40°, ugotovljenega z LiDAR.
+Za rekonstruirano geometrijo in ponujeno opremo nov izračun ni bil izveden.
+
+12.630 kWh/leto je uporabna proizvodnja iz priloge. Stran 7 ločeno navaja
+12.706 kWh skupne proizvodnje ter predpostavljeno porabo 12.500 kWh/leto.
+66 % pomeni delež porabe, pokrit s soncem in hranilnikom v tej simulaciji.
+Približno 34,6 kWh/dan ter 1.074 kWh/kWp/leto sta aritmetični izpeljanki iz
+letne uporabne proizvodnje, ne dodatni simulaciji. Točnih mesečnih številk
+izvorni dokument ne podaja v tabeli.
+
+Cene in jamstva v predstavitvi so navedbe ponudbe na njen datum. Predstavitev
+ne potrjuje aktualne upravičenosti do subvencije ali bančnih pogojev.
+
+5. SONCE, SENCE IN PROGRAMSKI PRIKAZ
+
+Položaj sonca: enačbe NOAA za lokacijo objekta, izbrani datum in slovenski
+lokalni čas Europe/Ljubljana (CET/CEST), s pretvorbo v mrežni sever modela.
+Sence so geometrijski prikaz; ne vključujejo vremena, oblačnosti ali vseh
+električnih in drugih izgub za napoved proizvodnje.
+https://gml.noaa.gov/grad/solcalc/solareqns.PDF
+
+Prikazovalnik: Three.js, licenca MIT.
+Okoljska osvetlitev: Spruit Sunrise, Greg Zaal / Poly Haven, CC0.
+https://polyhaven.com/a/spruit_sunrise
+Celotna obvestila o licencah uporabljenih knjižnic so v datoteki ../viri.txt
+v tem spletnem projektu.
+
+Predstavitev ni potrjena geodetska izmera, izvedbeni načrt ali potrjen uvoz
+v SolarEdge Designer. Za tak namen so potrebne ustrezne izvedbene kontrole.
