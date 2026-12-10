@@ -1,7 +1,7 @@
 import { T, OrbitControls, EXRLoader, GLTFLoader } from '../assets/three-r180.js';
-import { buildModel, cv } from './model.js?v=2';
+import { buildModel, cv } from './model.js?v=3';
 import { solarPosition } from './sun.js';
-import { initPresentation } from './presentation.js?v=2';
+import { initPresentation } from './presentation.js?v=3';
 
 const $ = id => document.getElementById(id);
 const emit = detail => document.dispatchEvent(new CustomEvent('view-state', { detail }));
@@ -16,7 +16,8 @@ const canvas = $('view');
 const sun = new T.DirectionalLight('#fff1d7', 3.0);
 const hemi = new T.HemisphereLight('#d3e6ee', '#83856c', 1.35);
 const fill = new T.AmbientLight('#e4e6d9', .18);
-let skyMaterial, sunVector = new T.Vector3(), labelNodes = [];
+let skyMaterial, sunVector = new T.Vector3(), labelNodes = [], visibleDimensions = [];
+const dimensionRay = new T.Raycaster();
 
 async function response(url, kind = 'json') {
   const res = await fetch(new URL(url, import.meta.url));
@@ -75,7 +76,7 @@ function viewPose(name) {
   const c = model.center, center = [c[0], c[1], 3.6];
   const poses = {
     home: { offset: [-24, -39, 25], target: center },
-    roof: { offset: [-22, -30, 30], target: [c[0], c[1], 5.2] },
+    roof: { offset: [-15, -29, 41], target: [c[0], c[1], 5.2] },
     top: { offset: [0, -.01, 49], target: [c[0], c[1], 1.2] },
     site: { offset: [-57, -61, 58], target: [c[0] + 1, c[1] + 6, 0] },
   };
@@ -98,37 +99,98 @@ function syncLayers() {
   model.ground.visible = model.groundDetails.visible = true;
   renderer.shadowMap.needsUpdate = true; dirty = true; emit({ layers });
 }
-function updateLabels() {
-  const width = canvas.clientWidth, height = canvas.clientHeight;
-  const occupied = [];
-  for (const { element, position, kind } of labelNodes) {
-    const projected = position.clone().project(camera);
-    const show = layers.dimensions && !(kind === 'height' && view === 'top') && projected.z < 1 && projected.z > -1 && Math.abs(projected.x) < 1 && Math.abs(projected.y) < 1;
-    element.hidden = !show;
-    if (show) {
-      const x = (projected.x * .5 + .5) * width; let y = (-projected.y * .5 + .5) * height;
-      for (const previous of occupied) if (Math.abs(x - previous.x) < (element.offsetWidth + previous.width) / 2 + 8 && Math.abs(y - previous.y) < 32) y = previous.y + 34;
-      element.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`;
-      occupied.push({ x, y, width: element.offsetWidth });
+function screenPoint(p,width,height) {
+  const v=p.clone().project(camera);
+  return {x:(v.x*.5+.5)*width,y:(.5-v.y*.5)*height,z:v.z};
+}
+function overlaps(a,b,padding=6){
+  return a.left<b.right+padding&&a.right>b.left-padding&&a.top<b.bottom+padding&&a.bottom>b.top-padding;
+}
+function isAnchorVisible(p){
+  const q=p.clone().add(new T.Vector3(0,.09,0)),d=q.clone().sub(camera.position);
+  const distance=d.length();if(distance<.2)return true;
+  dimensionRay.set(camera.position,d.normalize());dimensionRay.near=.04;dimensionRay.far=Math.max(.04,distance-.13);
+  return dimensionRay.intersectObjects(model.selectable.filter(o=>o.parent===model.house),false).length===0;
+}
+function updateLabels(){
+  const width=canvas.clientWidth,height=canvas.clientHeight,occupied=[];
+  visibleDimensions=[];
+  const reserved=[...document.querySelectorAll('.project-heading,.top-tools,.layers,.sun-control,.view-controls,.project-panel,.selection-card')]
+    .filter(e=>!e.hidden&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden')
+    .map(e=>e.getBoundingClientRect()).filter(r=>r.right>0&&r.left<width&&r.bottom>0&&r.top<height);
+  const hide=entry=>{entry.element.hidden=true;entry.group.style.display='none'};
+  const inside=p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.z>-1&&p.z<1;
+  for(const entry of labelNodes){
+    hide(entry);
+    if(!layers.dimensions||view==='site')continue;
+    const {a,b,offset,kind,element,group}=entry;
+    if(kind==='height'&&view==='top')continue;
+    const anchorA=screenPoint(a,width,height),anchorB=screenPoint(b,width,height);
+    const start=screenPoint(a.clone().add(offset),width,height),end=screenPoint(b.clone().add(offset),width,height);
+    if(![anchorA,anchorB,start,end].every(inside))continue;
+    const dx=end.x-start.x,dy=end.y-start.y,len=Math.hypot(dx,dy);
+    if(len<(mobile?45:62))continue;
+    // Do not display a measurement on a roof hidden behind the foreground roof.
+    if(kind==='height'){
+      if(!isAnchorVisible(b))continue;
+    }else if([.2,.5,.8].filter(t=>isAnchorVisible(a.clone().lerp(b,t))).length<2)continue;
+    element.hidden=false;
+    const w=element.offsetWidth,h=element.offsetHeight;
+    if(len<Math.min(w*.70,95)){hide(entry);continue}
+    let placement=null;
+    for(const t of [.5,.34,.66,.23,.77]){
+      const x=start.x+t*dx,y=start.y+t*dy;
+      const r={left:x-w/2,right:x+w/2,top:y-h/2,bottom:y+h/2};
+      if(r.left<8||r.right>width-8||r.top<8||r.bottom>height-8||[...occupied,...reserved].some(b=>overlaps(r,b)))continue;
+      placement={x,y,rect:r};break;
     }
+    if(!placement){hide(entry);continue}
+    const ux=dx/len,uy=dy/len,nx=-uy,ny=ux;
+    const tick=mobile?6:8;
+    const tickLine=p=>[{x:p.x-(ux+nx)*tick/2,y:p.y-(uy+ny)*tick/2},{x:p.x+(ux+nx)*tick/2,y:p.y+(uy+ny)*tick/2}];
+    const extensions=[[anchorA,start],[anchorB,end]],main=[[start,end],tickLine(start),tickLine(end)];
+    const pathFor=lines=>lines.map(([p,q])=>'M'+p.x.toFixed(2)+' '+p.y.toFixed(2)+' L'+q.x.toFixed(2)+' '+q.y.toFixed(2)).join(' ');
+    entry.extension.setAttribute('d',pathFor(extensions));entry.extensionHalo.setAttribute('d',pathFor(extensions));
+    entry.line.setAttribute('d',pathFor(main));entry.halo.setAttribute('d',pathFor(main));
+    group.style.display='';
+    element.style.transform='translate('+placement.x+'px,'+placement.y+'px) translate(-50%,-50%)';
+    occupied.push(placement.rect);
+    visibleDimensions.push({text:entry.label,extensions,main,...placement,w,h});
   }
 }
-function createLabels() {
-  const layer = document.createElement('div'); layer.className = 'measurement-labels'; $('viewport').append(layer);
-  for (const label of model.labels) {
-    const element = document.createElement('span'); element.className = 'dimension-label'; element.textContent = label.text; element.hidden = true; layer.append(element); labelNodes.push({ ...label, element });
+function createLabels(){
+  const layer=document.createElement('div');layer.className='measurement-labels';$('viewport').append(layer);
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('class','dimension-lines');svg.setAttribute('aria-hidden','true');layer.append(svg);
+  const path=(group,cls)=>{const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('class',cls);group.append(p);return p;};
+  for(const label of model.labels){
+    const group=document.createElementNS(svg.namespaceURI,'g');svg.append(group);group.style.display='none';
+    const extensionHalo=path(group,'dimension-extension-halo'),extension=path(group,'dimension-extension'),halo=path(group,'dimension-halo'),line=path(group,'dimension-stroke');
+    const element=document.createElement('span');element.className='dimension-label';element.textContent=label.label;element.hidden=true;layer.append(element);
+    labelNodes.push({...label,element,group,extensionHalo,extension,halo,line});
   }
+}
+function drawDimensionsOnImage(ctx){
+  const draw=(segments,width,color,dash=[])=>{ctx.beginPath();for(const [a,b] of segments){ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y)}ctx.lineWidth=width;ctx.strokeStyle=color;ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([]);};
+  for(const d of visibleDimensions){
+    draw(d.extensions,3.8,'#fff9e9');draw(d.extensions,1.25,'#704610',[3,3]);
+    draw(d.main,5,'#fff9e9');draw(d.main,2.4,'#704610');
+    ctx.fillStyle='#fff9e9';ctx.fillRect(d.x-d.w/2,d.y-d.h/2,d.w,d.h);ctx.strokeStyle='#ad8148';ctx.lineWidth=1;ctx.strokeRect(d.x-d.w/2,d.y-d.h/2,d.w,d.h);
+    ctx.font=(mobile?'600 10px':'650 13px')+' sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#65400d';ctx.fillText(d.text,d.x,d.y);
+  }
+  ctx.textAlign='start';ctx.textBaseline='alphabetic';
 }
 function screenshot() {
   render();
   const w = canvas.width, h = canvas.height, image = document.createElement('canvas'); image.width = w; image.height = h;
   const ctx = image.getContext('2d'); ctx.drawImage(canvas, 0, 0);
   const scale = w / canvas.clientWidth; ctx.scale(scale, scale);
+  drawDimensionsOnImage(ctx);
   ctx.fillStyle = 'rgba(249,249,241,.94)'; ctx.fillRect(22, 22, 340, 82);
   ctx.fillStyle = '#294d40'; ctx.font = '600 23px sans-serif'; ctx.fillText('Pletovarje 2B', 40, 56);
   ctx.font = '12px sans-serif'; ctx.fillText('11,25 kWp · 25 modulov', 40, 81);
   ctx.fillStyle = 'rgba(249,249,241,.94)'; ctx.fillRect(22, canvas.clientHeight - 48, Math.min(640, canvas.clientWidth - 44), 27);
-  ctx.fillStyle = '#3a5142'; ctx.font = '10px sans-serif'; ctx.fillText(`3D predstavitev · LiDAR/POF 2024 · ${date} ${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(Math.round(minutes % 60)).padStart(2, '0')} · Fasade ilustrativne`, 34, canvas.clientHeight - 30);
+  ctx.fillStyle = '#3a5142'; ctx.font = '10px sans-serif'; ctx.fillText(`3D predstavitev · ${date} ${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(Math.round(minutes % 60)).padStart(2, '0')} · Predlagana postavitev`, 34, canvas.clientHeight - 30);
   image.toBlob(blob => { if (!blob) return; const a = document.createElement('a'); const url = URL.createObjectURL(blob); a.href = url; a.download = 'Pletovarje-2B-3D.png'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }, 'image/png');
   emit({ message: 'Posnetek 3D pogleda je pripravljen.' });
 }
@@ -187,7 +249,7 @@ function tick(now) {
 }
 
 async function start() {
-  site = await response('./site-data.json?v=2'); initPresentation(site);
+  site = await response('./site-data.json?v=3'); initPresentation(site);
   renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, mobile ? 1.5 : 1.8)); renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;

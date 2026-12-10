@@ -1,7 +1,7 @@
 import { T } from '../assets/three-r180.js';
 
 // Reuse the existing project's tree assets. Species and leaf detail are illustrative;
-// placement, height and crown extent come from the Hotič measurement data.
+// Position, height and extent are supplied by the scene.
 export function createVegetation(templates, trees, hedges, terrainAt) {
   const group = new T.Group(); group.name = 'Izmerjena vegetacija · vizualna rekonstrukcija';
   const names = ['gaber', 'javor', 'lipa', 'smreka'];

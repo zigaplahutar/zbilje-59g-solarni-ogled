@@ -1,6 +1,0 @@
-Pletovarje 2B · tehnična 3D predstavitev
-GURS CLSS 2024/ce, CC BY 4.0: https://clss.si/
-GURS POF 532_127, 0,16 m: https://assets.flycom.si/clss/raw/09-celje/af/pof/POF_532_127.tif
-Kataster: https://www.e-prostor.gov.si/dostopi/javni-dostop/
-Sonce: NOAA, čas Europe/Ljubljana. Three.js MIT; Spruit Sunrise, Poly Haven CC0.
-Prikaz je preliminaren. S05, S08 in stik S02/S05 niso potrjeni. Okna in materiali so ilustrativni. Sosednje stavbe in vegetacija so poenostavljeni; tekstura pod hišo je lokalno očiščena. Predlagana postavitev: 25 generičnih modulov po 450 W (1,8 × 1,134 m), 11,25 kWp. Ocena PVGIS 5.3 (JRC): 12.849,44 kWh/leto, 14 % sistemskih izgub, brez lokalnega senčenja. Ni potrjen izvedbeni načrt.

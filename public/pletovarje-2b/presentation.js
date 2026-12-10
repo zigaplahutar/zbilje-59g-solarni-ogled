@@ -88,11 +88,12 @@ function renderMeasurements(site) {
   const specs = [
     ['Površina rekonstruirane strehe',['roofAreaM2','roof_area_m2','roof_surface_m2','total_roof_area_m2'],'m²',1],
     ['Vodoravna projekcija strehe',['projectedAreaM2'],'m²',1],
-    ['Površina tlorisa po GURS',['footprintAreaM2','footprint_area_m2','building_footprint_m2'],'m²',1],
-    ['Glavni del hiše · dolžina',['buildingLengthM','building_length_m','length_m'],'m',2],
-    ['Glavni del hiše · širina',['buildingWidthM','building_width_m','width_m'],'m',2],
-    ['Višina slemena nad referenčnim terenom',['ridgeHeightM','ridge_height_m','ridge_height_agl_m'],'m',2],
-    ['Višina kapa nad referenčnim terenom',['eaveHeightM','eave_height_m','eave_height_agl_m'],'m',2],
+    ['Površina tlorisa objekta',['footprintAreaM2','footprint_area_m2','building_footprint_m2'],'m²',1],
+    ['Glavno sleme',['mainRidgeLengthM'],'m',2],
+    ['Prečno sleme',['crossRidgeLengthM'],'m',2],
+    ['Kapni rob',['eaveLengthM'],'m',2],
+    ['Dolžina po strešini',['slopeLengthM'],'m',2],
+    ['Višina do slemena na izbrani točki',['localRidgeHeightM'],'m',2],
     ['Naklon glavnih strešin',['roofSlopeDeg','roof_slope_deg','roof_tilt_deg','main_slopes_deg'],'°',1]
   ];
   const cards = [];

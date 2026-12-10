@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f2f1e9">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="description" content="Interaktivna 3D predstavitev objekta Pletovarje 2B, Dramlje. LiDAR izmera strehe, okolica in sončne sence.">
+  <meta name="description" content="Interaktivna 3D predstavitev objekta Pletovarje 2B, Dramlje. Izmera strehe, okolica in sončne sence.">
   <title>Pletovarje 2B · Solar Studio</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23294d40'/%3E%3Cpath d='M12 34 31 17l19 17M18 29v21h26V29' fill='none' stroke='%23f8f7f0' stroke-width='3' stroke-linejoin='round'/%3E%3Ccircle cx='49' cy='15' r='6' fill='%23ad8148'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./style.css?v=2">
+  <link rel="stylesheet" href="./style.css?v=3">
 </head>
 <body>
   <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -19,7 +19,7 @@
     <symbol id="i-landscape" viewBox="0 0 24 24"><path d="m2 19 6-9 5 7 3-5 6 7H2ZM16 5h.01"/><circle cx="16" cy="5" r="2"/></symbol>
     <symbol id="i-panel" viewBox="0 0 24 24"><path d="m5 4-2 13h18L19 4H5ZM5 10h14M10 4l-.7 13M14 4l.7 13M9 21h6m-3-4v4"/></symbol>
     <symbol id="i-ruler" viewBox="0 0 24 24"><path d="m4 15 11-11 5 5L9 20l-5-5Zm6-6 2 2m1-5 2 2m-8 4 2 2"/></symbol>
-    <symbol id="i-lidar" viewBox="0 0 24 24"><path d="M5 5h.01M12 5h.01M19 5h.01M5 12h.01M12 12h.01M19 12h.01M5 19h.01M12 19h.01M19 19h.01" stroke-width="3"/></symbol>
+
     <symbol id="i-tree" viewBox="0 0 24 24"><path d="m12 3 6 8h-3l5 7H4l5-7H6l6-8Zm0 15v4"/></symbol>
     <symbol id="i-battery" viewBox="0 0 24 24"><rect x="3" y="6" width="17" height="12" rx="2"/><path d="M23 10v4M10 9l-2 3h6l-2 3"/></symbol>
     <symbol id="i-bolt" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-13h-7l1-7Z"/></symbol>
@@ -41,7 +41,7 @@
     <div class="viewport-shade" aria-hidden="true"></div>
 
     <header class="project-heading">
-      <a class="wordmark" href="../" aria-label="Solar Studio, referenčni projekt Zbilje"><span class="brand-mark" aria-hidden="true"><svg><use href="#i-sun"/></svg></span> SOLAR STUDIO <span class="wordmark-separator">/</span> <span class="wordmark-caption">PREDSTAVITEV</span></a>
+      <div class="wordmark" aria-label="Solar Studio"><span class="brand-mark" aria-hidden="true"><svg><use href="#i-sun"/></svg></span> SOLAR STUDIO <span class="wordmark-separator">/</span> <span class="wordmark-caption">PREDSTAVITEV</span></div>
       <h1>Pletovarje <span>2B</span></h1>
       <div class="address-line"><span>3222 Dramlje</span><span class="separator-dot"></span><span class="power-badge"><span class="status-dot"></span><span id="header-pv">11,25 kWp</span></span></div>
     </header>
@@ -80,10 +80,10 @@
               <div><svg><use href="#i-panel"/></svg><strong id="pv-module">450 <small>W</small></strong><span>moč posameznega modula</span></div>
               <div><svg><use href="#i-roof"/></svg><strong>2</strong><span>strešini z moduli</span></div>
             </div>
-            <div class="energy-summary" id="pv-yield-block"><strong id="pv-yield">12.850 <small>kWh/leto</small></strong><span>Ocenjena letna proizvodnja</span></div>
+            <div class="energy-summary" id="pv-yield-block"><strong id="pv-yield">12.850 <small>kWh/leto</small></strong><span>Ocenjena letna proizvodnja pred lokalnim senčenjem</span></div>
             <h2 class="section-title">Razporeditev modulov</h2>
             <div class="roof-distribution"><div><span class="compass-tag">J / JZ</span><strong id="pv-s01">18 modulov</strong><small>8,10 kWp</small></div><div><span class="compass-tag">V / JV</span><strong id="pv-s04">7 modulov</strong><small>3,15 kWp</small></div></div>
-            <p class="source-note" id="pv-note">Ocena PVGIS (JRC), 14 % sistemskih izgub; lokalno senčenje ni vključeno. Končna postavitev in proizvodnja se preverita pri projektiranju.</p>
+
           </section>
 
           <section id="content-measurement" role="tabpanel" aria-labelledby="tab-measurement" tabindex="0" hidden>
@@ -92,7 +92,7 @@
             <div class="measurement-actions"><button class="small-button" data-layer-shortcut="dimensions" aria-pressed="false"><svg><use href="#i-ruler"/></svg>Prikaži mere na objektu</button></div>
             <div id="measurement-metrics" class="measurement-metrics"><p class="empty-state">Mere bodo prikazane po nalaganju.</p></div>
           </section>
-          <p class="source-note end-note"><a href="./viri.txt" target="_blank" rel="noopener">Viri in licence</a></p>
+
         </div>
       </div>
     </aside>
@@ -111,6 +111,7 @@
     </section>
 
     <nav class="view-controls glass" aria-label="Izberi pogled"><button data-view="home" aria-pressed="true"><svg><use href="#i-house"/></svg><span>Celota</span></button><button data-view="roof" aria-pressed="false"><svg><use href="#i-roof"/></svg><span>Streha</span></button><button data-view="top" aria-pressed="false"><svg><use href="#i-top"/></svg><span>Pogled od zgoraj</span></button><button data-view="site" aria-pressed="false"><svg><use href="#i-landscape"/></svg><span>Okolica</span></button></nav>
+    <a class="data-credit" href="./notices.txt" target="_blank" rel="noopener" aria-label="Avtorske navedbe">© GURS</a>
     <p class="interaction-hint"><span class="mouse-symbol" aria-hidden="true"></span>Povleci za vrtenje · kolešček za približavo</p>
     <div id="selection-card" class="selection-card glass" role="status" hidden></div>
 
@@ -120,6 +121,6 @@
   </main>
 
   <noscript><div class="no-script">Za interaktivni 3D ogled omogočite JavaScript v brskalniku.</div></noscript>
-  <script type="module" src="./scene.js?v=2"></script>
+  <script type="module" src="./scene.js?v=3"></script>
 </body>
 </html>

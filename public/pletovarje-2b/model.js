@@ -81,7 +81,6 @@ export function buildModel(site, orthoTexture, vegetation = null) {
     rail: material('#858b8a', { metalness: .8, roughness: .35 }),
     pvFrame: material('#242c32', { metalness: .75, roughness: .28 }),
     pvGlass: new T.MeshPhysicalMaterial({ map: panelTexture(), roughness: .55, metalness: .02, clearcoat: .1, clearcoatRoughness: .65, specularIntensity: .23, envMapIntensity: .25 }),
-    line: new T.LineBasicMaterial({ color: '#ba7d2c', depthTest: false }),
   };
   const mesh = (geometry, m, parent = house, name) => {
     const o = new T.Mesh(geometry, m); o.castShadow = true; o.receiveShadow = true;
@@ -126,7 +125,7 @@ export function buildModel(site, orthoTexture, vegetation = null) {
       : terrain.z[j + 1][i + 1] * (fx + fy - 1) + terrain.z[j][i + 1] * (1 - fy) + terrain.z[j + 1][i] * (1 - fx);
   }
 
-  // The actual classified ground surface, with a matching georeferenced orthophoto.
+  // Ground surface with matching texture.
   const nx = terrain.z[0].length, ny = terrain.z.length, tpos = [], tuv = [], ti = [];
   const tx = terrain.minX ?? terrain.lo, ty = terrain.minY ?? terrain.lo;
   const bounds = site.ortho.bounds;
@@ -137,7 +136,7 @@ export function buildModel(site, orthoTexture, vegetation = null) {
     if (i < nx - 1 && j < ny - 1) { const n = j * nx + i; ti.push(n, n + 1, n + nx, n + 1, n + nx + 1, n + nx); }
   }
   const tg = new T.BufferGeometry(); tg.setAttribute('position', new T.Float32BufferAttribute(tpos, 3)); tg.setAttribute('uv', new T.Float32BufferAttribute(tuv, 2)); tg.setIndex(ti); tg.computeVertexNormals();
-  const ground = mesh(tg, material('#ffffff', { map: orthoTexture, roughness: 1 }), root, 'Teren · LiDAR in POF'); ground.castShadow = false;
+  const ground = mesh(tg, material('#ffffff', { map: orthoTexture, roughness: 1 }), root, 'Teren'); ground.castShadow = false;
   const skirtY = Math.min(...terrain.z.flat()) - 8;
   const terrainOutline = [[tx, ty], [tx + (nx - 1) * terrain.step, ty], [tx + (nx - 1) * terrain.step, ty + (ny - 1) * terrain.step], [tx, ty + (ny - 1) * terrain.step]];
   const outside = mesh(new T.PlaneGeometry(2400, 2400), material('#a3ad91'), root); outside.rotation.x = -Math.PI / 2; outside.position.y = skirtY; outside.castShadow = false;
@@ -210,12 +209,12 @@ export function buildModel(site, orthoTexture, vegetation = null) {
     return o;
   }
   const register=(o,title,detail,metrics=[])=>{o.userData.selection={title,detail,metrics};selectable.push(o);};
-  // Every surface is placed using the original east/north ring and its fitted Z plane.
+  // Place each roof surface in local coordinates.
   for(const f of g.facets) {
     const holes=f.id==='S01'?g.dormers.map(d=>d.ring):[];
     const o=slopedSurface(f.ring,f.plane,holes,f.review?uncertain:tileMat);
-    register(o,f.label,f.review?'Površina oziroma rob še ni potrjen; pred projektiranjem potreben pregled.':'Ravnina rekonstruirana iz LiDAR točk; mere so preliminarne.',[
-      {label:'Bruto površina',value:fmtLocal(f.areaM2)+' m²'},{label:'Naklon',value:fmtLocal(f.slopeDeg,1)+'°'},{label:'Azimut',value:fmtLocal(f.azimuthDeg,1)+'°'},{label:'Višinski razpon',value:fmtLocal(f.eaveM)+'–'+fmtLocal(f.ridgeM)+' m'}]);
+    register(o,f.label,f.review?'Površina za pregled.':'Strešna ravnina.',[
+      {label:'Bruto površina',value:fmtLocal(f.areaM2)+' m²'},{label:'Naklon',value:fmtLocal(f.slopeDeg,1)+'°'},{label:'Azimut',value:fmtLocal(f.azimuthDeg,1)+'°'},{label:'Višinski razpon (referenca)',value:fmtLocal(f.eaveM)+'–'+fmtLocal(f.ridgeM)+' m'}]);
     for(let i=0;i<f.ring.length;i++){
       const a=f.ring[i],b=f.ring[(i+1)%f.ring.length];if(Math.hypot(a[0]-b[0],a[1]-b[1])<.06)continue;
       const za=zAt(f.plane,...a),zb=zAt(f.plane,...b);
@@ -223,7 +222,7 @@ export function buildModel(site, orthoTexture, vegetation = null) {
       tube([...a,za+.023],[...b,zb+.023],.025,mat.metal);
     }
   }
-  // Three measured gabled dormers: roof planes use the fitted Z equations, not decorative boxes.
+  // Three gabled dormers.
   function opening(center,width,height,normalXY,divisions=2){
     if(height<.10||width<.15)return;
     const normal=new T.Vector3(normalXY[0],0,-normalXY[1]).normalize();
@@ -235,7 +234,7 @@ export function buildModel(site, orthoTexture, vegetation = null) {
     for(let i=1;i<divisions;i++)bar(.035,height,-width/2+i*width/divisions,0);
   }
   for(const d of g.dormers){
-    const detail='Dve rekonstruirani ravnini, ocenjen obris in '+d.points+' višinskih LiDAR odbojev. Zasteklitev je ilustrativna.';
+    const detail='Strešna frčada.';
     const ms=[{label:'Širina',value:fmtLocal(d.width)+' m'},{label:'Globina',value:fmtLocal(d.depth)+' m'},{label:'Relativna višina',value:fmtLocal(d.height)+' m'}];
     const getZ=(p)=>Math.min(...d.facets.map(f=>zAt(f.plane,...p)));
     for(const f of d.facets){const o=slopedSurface(f.ring,f.plane);register(o,'Frčada '+d.id,detail,ms);}
@@ -258,7 +257,7 @@ export function buildModel(site, orthoTexture, vegetation = null) {
   }
   const o=g.feature, base=F.get(o.host).plane;
   const cap=poly(o.ring,[0,0,o.top],mat.metal,house);
-  register(cap,'E1 · dvignjeni element','Verjeten dimnik. Zgornja višina iz '+o.points+' LiDAR točk; prerez in vrsta nista terensko potrjena.',[{label:'Zgornja višina (lokalna referenca)',value:fmtLocal(o.top)+' m'}]);
+  register(cap,'E1 · dvignjeni element','Ocenjeni strešni element.',[{label:'Zgornja višina (lokalna referenca)',value:fmtLocal(o.top)+' m'}]);
   o.ring.forEach((p,i)=>{const q=o.ring[(i+1)%o.ring.length];wall(p,q,o.top,o.top,mat.plinth,house,zAt(base,...p),zAt(base,...q));});
   // Subtle illustrative windows on sufficiently tall, long exterior wall segments.
   const wf=g.wallFaces.filter(f=>f.host!=='S05'&&f.host!=='S08');
@@ -333,29 +332,7 @@ export function buildModel(site, orthoTexture, vegetation = null) {
   }
   }
 
-  function measurement(a, b, label, kind = 'length') {
-    const points = [cv(a), cv(b)]; const line = new T.Line(new T.BufferGeometry().setFromPoints(points), mat.line); dimensions.add(line);
-    const mid = a.map((v, i) => (v + b[i]) / 2);
-    labels.push({ position: cv(mid), text: label, group: 'dimensions', kind });
-    const delta = cv(b).sub(cv(a)).normalize(); const side = new T.Vector3().crossVectors(delta, new T.Vector3(0, 1, 0)); if(side.lengthSq()<1e-8)side.set(1,0,0);side.normalize().multiplyScalar(.20);
-    for (const p of points) dimensions.add(new T.Line(new T.BufferGeometry().setFromPoints([p.clone().add(side), p.clone().sub(side)]), mat.line));
-  }
-  const fmt = n => Number(n).toFixed(2).replace('.', ',');
-  // Dimensions use measured endpoints, with small visual offsets and witness marks.
-  for(const m of g.measurements) measurement(m.a,m.b,m.label);
-  const ridge = g.measurements[0], eave=g.measurements[2];
-  const r=ridge.a.map((v,i)=>(v+ridge.b[i])/2);
-  const e0=eave.a,e1=eave.b, dx=e1[0]-e0[0],dy=e1[1]-e0[1];
-  const t=((r[0]-e0[0])*dx+(r[1]-e0[1])*dy)/(dx*dx+dy*dy);
-  const e=[e0[0]+t*dx,e0[1]+t*dy,0];e[2]=zAt(S1.plane,...e.slice(0,2))+.22;
-  const slope=Math.hypot(r[0]-e[0],r[1]-e[1],r[2]-e[2]);
-  measurement(r,e,fmt(slope)+' m · po strešini');
-  const h=[ridge.a[0],ridge.a[1]],zTop=zAt(S1.plane,...h),zGround=terrainAt(...h);
-  measurement([...h,zGround],[...h,zTop],fmt(zTop-zGround)+' m · nad terenom','height');
-  for(const d of g.dormers){
-    const [a,b]=d.ring;
-    const dz=Math.max(...d.facets.map(f=>Math.max(zAt(f.plane,...a),zAt(f.plane,...b))))+.12;
-    measurement([...a,dz],[...b,dz],d.id+' · '+fmt(d.width)+' m');
-  }
+  // Measurement anchors remain in world coordinates; the view draws their screen-space dimension lines.
+  for(const m of g.measurements) labels.push({...m, a:cv(m.a), b:cv(m.b), offset:cv(m.offset)});
   return {root,house,panels,context,ground,groundDetails,dimensions,selectable,labels,center:g.center,terrainAt,stats:{roofPlanes:g.facets.length,dormers:g.dormers.length,panelCount:site.panels.length,...vegetationStats,proceduralFallback:!vegetation}};
 }
