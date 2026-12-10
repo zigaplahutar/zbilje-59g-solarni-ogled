@@ -8,7 +8,7 @@
   <meta name="description" content="Interaktivna 3D predstavitev objekta Pletovarje 2B, Dramlje. Izmera strehe, okolica in sončne sence.">
   <title>Pletovarje 2B · Solar Studio</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23294d40'/%3E%3Cpath d='M12 34 31 17l19 17M18 29v21h26V29' fill='none' stroke='%23f8f7f0' stroke-width='3' stroke-linejoin='round'/%3E%3Ccircle cx='49' cy='15' r='6' fill='%23ad8148'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./style.css?v=3">
+  <link rel="stylesheet" href="./style.css?v=4">
 </head>
 <body>
   <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -72,6 +72,9 @@
               <div><svg><use href="#i-house"/></svg><strong>3</strong><span>rekonstruirane frčade</span></div>
             </div>
             <button id="energy-summary" class="energy-summary" aria-label="Odpri podatke o sončni elektrarni"><strong id="project-pv-power">11,25 <small>kWp</small></strong><span>Predlagana sončna elektrarna <svg><use href="#i-chevron"/></svg></span></button>
+            <div class="facet-heading"><h2 class="section-title">Posamezne strešine</h2><span>8 ravnin</span></div>
+            <p class="facet-hint">Izberite strešino za poudarek na modelu.</p>
+            <div id="project-facets" class="project-facets" aria-label="Podatki o strešinah"></div>
           </section>
           <section id="content-energy" role="tabpanel" aria-labelledby="tab-energy" tabindex="0" hidden>
             <p class="panel-kicker">Predlagana postavitev sončne elektrarne.</p>
@@ -89,7 +92,7 @@
           <section id="content-measurement" role="tabpanel" aria-labelledby="tab-measurement" tabindex="0" hidden>
             <div class="section-tag"><span></span>GEOMETRIJA OBJEKTA</div>
             <h2 class="editorial-title">Izmera strehe.</h2>
-            <div class="measurement-actions"><button class="small-button" data-layer-shortcut="dimensions" aria-pressed="false"><svg><use href="#i-ruler"/></svg>Prikaži mere na objektu</button></div>
+            <div class="measurement-actions"><button class="small-button" data-layer-shortcut="dimensions" aria-pressed="true"><svg><use href="#i-ruler"/></svg>Skrij mere na objektu</button></div>
             <div id="measurement-metrics" class="measurement-metrics"><p class="empty-state">Mere bodo prikazane po nalaganju.</p></div>
           </section>
 
@@ -98,7 +101,8 @@
     </aside>
 
     <div class="layers glass" role="group" aria-label="Vidnost plasti">
-      <button data-layer="dimensions" class="layer-button" aria-pressed="false" title="Pokaži ali skrij izmerjene dimenzije"><svg><use href="#i-ruler"/></svg><span>Mere</span></button>
+      <button data-layer="dimensions" class="layer-button" aria-pressed="true" title="Pokaži ali skrij izmerjene dimenzije"><svg><use href="#i-ruler"/></svg><span>Mere</span></button>
+      <button data-layer="facets" class="layer-button" aria-pressed="true" title="Pokaži ali skrij oznake strešin"><svg><use href="#i-roof"/></svg><span>Strešine</span></button>
       <button data-layer="panels" class="layer-button" aria-pressed="true" title="Pokaži ali skrij sončne module"><svg><use href="#i-panel"/></svg><span>Moduli</span></button>
       <button data-layer="context" class="layer-button" aria-pressed="true" title="Pokaži ali skrij okolico"><svg><use href="#i-tree"/></svg><span>Okolica</span></button>
     </div>
@@ -121,6 +125,6 @@
   </main>
 
   <noscript><div class="no-script">Za interaktivni 3D ogled omogočite JavaScript v brskalniku.</div></noscript>
-  <script type="module" src="./scene.js?v=3"></script>
+  <script type="module" src="./scene.js?v=4"></script>
 </body>
 </html>

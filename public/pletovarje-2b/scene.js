@@ -1,7 +1,7 @@
 import { T, OrbitControls, EXRLoader, GLTFLoader } from '../assets/three-r180.js';
-import { buildModel, cv } from './model.js?v=3';
+import { buildModel, cv } from './model.js?v=4';
 import { solarPosition } from './sun.js';
-import { initPresentation } from './presentation.js?v=3';
+import { initPresentation } from './presentation.js?v=4';
 
 const $ = id => document.getElementById(id);
 const emit = detail => document.dispatchEvent(new CustomEvent('view-state', { detail }));
@@ -10,13 +10,13 @@ const reducedMotion = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let renderer, model, scene, camera, controls, site, ready = false, dirty = true;
 let playing = false, touring = false, tourAngle = 0, lastTime = 0, tween = null;
 let date = '2026-06-21', minutes = 780, view = 'home';
-const layers = { panels: true, dimensions: false, context: true };
+const layers = { panels: true, dimensions: true, facets: true, context: true };
 const raycaster = new T.Raycaster(), pointer = new T.Vector2();
 const canvas = $('view');
 const sun = new T.DirectionalLight('#fff1d7', 3.0);
 const hemi = new T.HemisphereLight('#d3e6ee', '#83856c', 1.35);
 const fill = new T.AmbientLight('#e4e6d9', .18);
-let skyMaterial, sunVector = new T.Vector3(), labelNodes = [], visibleDimensions = [];
+let skyMaterial, sunVector = new T.Vector3(), labelNodes = [], visibleDimensions = [], facetNodes = [], visibleFacets = [], selectedFacet = null;
 const dimensionRay = new T.Raycaster();
 
 async function response(url, kind = 'json') {
@@ -63,9 +63,10 @@ function updateSun() {
   const center = model ? cv(model.center) : new T.Vector3(-5, 5, -4);
   sun.target.position.copy(center); sun.position.copy(center).addScaledVector(sunVector, 100);
   const elevation = Math.max(0, pos.vector[2]), day = T.MathUtils.clamp((elevation + .12) * 2.8, 0, 1);
-  sun.intensity = pos.altitude > 0 ? 3.4 * (1 - Math.exp(-elevation * 5)) : 0;
+  sun.intensity = pos.altitude > 0 ? 4.1 * (1 - Math.exp(-elevation * 5)) : 0;
   sun.color.setRGB(1, .63 + .32 * day, .40 + .48 * day);
-  hemi.intensity = .22 + .95 * day; fill.intensity = .07 + .13 * day; scene.environmentIntensity = .22 + .52 * day;
+  // Reduce indirect fill to reveal moving cast shadows while retaining readable shaded surfaces.
+  hemi.intensity = .16 + .40 * day; fill.intensity = .045 + .035 * day; scene.environmentIntensity = .13 + .24 * day;
   skyMaterial?.uniforms.lightDir.value.copy(sunVector); if (skyMaterial) skyMaterial.uniforms.elev.value = pos.vector[2];
   scene.fog.color.setHex(day > .5 ? 0xbfcab6 : 0x7d8c84);
   renderer.shadowMap.needsUpdate = true; dirty = true;
@@ -75,7 +76,7 @@ function updateSun() {
 function viewPose(name) {
   const c = model.center, center = [c[0], c[1], 3.6];
   const poses = {
-    home: { offset: [-24, -39, 25], target: center },
+    home: { offset: [-21, -34, 33], target: center },
     roof: { offset: [-15, -29, 41], target: [c[0], c[1], 5.2] },
     top: { offset: [0, -.01, 49], target: [c[0], c[1], 1.2] },
     site: { offset: [-57, -61, 58], target: [c[0] + 1, c[1] + 6, 0] },
@@ -84,13 +85,29 @@ function viewPose(name) {
   if (innerWidth <= 760 && name !== 'site') pose.offset = pose.offset.map(x => x * 1.12);
   return { position: cv(pose.target.map((v, i) => v + pose.offset[i])), target: cv(pose.target) };
 }
-function setView(name, instant = false) {
+function setView(name, instant = false, keepFacet = false) {
   if (!ready) return;
-  touring = false; view = name; emit({ view, tour: false, selection: null });
+  touring = false; view = name; if(!keepFacet){selectedFacet=null;model.highlightFacet(null);emit({facetId:null});} emit({ view, tour: false, selection: null });
   const pose = viewPose(name);
   if (instant || reducedMotion) { camera.position.copy(pose.position); controls.target.copy(pose.target); controls.update(); }
   else tween = { started: performance.now(), from: camera.position.clone(), to: pose.position, targetFrom: controls.target.clone(), targetTo: pose.target };
   dirty = true;
+}
+function selectFacet(id,{focus=false,reveal=false}={}){
+  if(!model)return;
+  const mesh=id?model.facetMeshes.get(id):null;
+  selectedFacet=mesh?id:null;model.highlightFacet(selectedFacet);
+  facetNodes.forEach(f=>f.element.setAttribute('aria-pressed',String(f.id===selectedFacet)));
+  if(mesh&&reveal){
+    const facet=model.roofLabels.find(f=>f.id===id);
+    const onScreen=facet?.anchors.some(a=>{
+      const p=screenPoint(a,canvas.clientWidth,canvas.clientHeight);
+      return p.z>-1&&p.z<1&&p.x>0&&p.x<canvas.clientWidth&&p.y>0&&p.y<canvas.clientHeight&&isAnchorVisible(a);
+    });
+    if(!onScreen||view==='site')setView('top',false,true);
+  }
+  emit({facetId:selectedFacet,focusFacet:focus,selection:focus?(mesh?.userData.selection||null):null});
+  dirty=true;
 }
 function syncLayers() {
   if (!model) return;
@@ -157,6 +174,38 @@ function updateLabels(){
     occupied.push(placement.rect);
     visibleDimensions.push({text:entry.label,extensions,main,...placement,w,h});
   }
+  visibleFacets=[];
+  // Draw only roof labels that can be seen in this view. Try nearby positions with
+  // a leader line, never moving a label without its connection to the roof.
+  const sorted=[...facetNodes].sort((a,b)=>(b.id===selectedFacet)-(a.id===selectedFacet)||b.area-a.area);
+  const candidates=[[0,0],[0,-26],[0,26],[-46,0],[46,0],[-45,-26],[45,-26],[-45,26],[45,26],[0,-52],[0,52],[-76,-22],[76,-22],[-76,22],[76,22]];
+  for(const entry of sorted){
+    hide(entry);if(!layers.facets||view==='site')continue;
+    const anchors=entry.anchors.filter(isAnchorVisible).map(p=>screenPoint(p,width,height)).filter(p=>inside(p)&&p.x>0&&p.x<width&&p.y>0&&p.y<height);
+    if(!anchors.length)continue;
+    entry.element.hidden=false;
+    const w=entry.element.offsetWidth,h=entry.element.offsetHeight;
+    let place=null;
+    for(const [ox,oy] of candidates){
+      for(const anchor of anchors){
+        const x=anchor.x+ox,y=anchor.y+oy,r={left:x-w/2,right:x+w/2,top:y-h/2,bottom:y+h/2};
+        if(r.left<8||r.right>width-8||r.top<8||r.bottom>height-8||[...occupied,...reserved].some(b=>overlaps(r,b,4)))continue;
+        place={x,y,anchor,rect:r};break;
+      }
+      if(place)break;
+    }
+    if(!place){hide(entry);continue}
+    const {x,y,anchor}=place;
+    const dx=x-anchor.x,dy=y-anchor.y;
+    // Terminate the leader at the edge of the label rather than under its text.
+    const factor=Math.max(Math.abs(dx)/(w/2),Math.abs(dy)/(h/2));
+    const end=factor>1?{x:x-dx/factor,y:y-dy/factor}:anchor;
+    const path='M'+anchor.x.toFixed(2)+' '+anchor.y.toFixed(2)+' L'+end.x.toFixed(2)+' '+end.y.toFixed(2);
+    entry.halo.setAttribute('d',path);entry.line.setAttribute('d',path);
+    entry.group.style.display='';entry.element.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-50%)';
+    occupied.push(place.rect);visibleFacets.push({text:entry.text,x,y,w,h,anchor,end});
+  }
+
 }
 function createLabels(){
   const layer=document.createElement('div');layer.className='measurement-labels';$('viewport').append(layer);
@@ -169,6 +218,15 @@ function createLabels(){
     const element=document.createElement('span');element.className='dimension-label';element.textContent=label.label;element.hidden=true;layer.append(element);
     labelNodes.push({...label,element,group,extensionHalo,extension,halo,line});
   }
+  for(const label of model.roofLabels){
+    const group=document.createElementNS(svg.namespaceURI,'g');svg.append(group);group.style.display='none';
+    const halo=path(group,'roof-leader-halo'),line=path(group,'roof-leader');
+    const element=document.createElement('button');element.type='button';element.className='roof-label';element.textContent=label.text;element.hidden=true;element.dataset.facet=label.id;element.setAttribute('aria-pressed','false');
+    element.setAttribute('aria-label','Izberi strešino '+label.text);
+    element.addEventListener('click',()=>selectFacet(label.id,{focus:true}));layer.append(element);
+    facetNodes.push({...label,element,group,halo,line});
+  }
+
 }
 function drawDimensionsOnImage(ctx){
   const draw=(segments,width,color,dash=[])=>{ctx.beginPath();for(const [a,b] of segments){ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y)}ctx.lineWidth=width;ctx.strokeStyle=color;ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([]);};
@@ -177,6 +235,11 @@ function drawDimensionsOnImage(ctx){
     draw(d.main,5,'#fff9e9');draw(d.main,2.4,'#704610');
     ctx.fillStyle='#fff9e9';ctx.fillRect(d.x-d.w/2,d.y-d.h/2,d.w,d.h);ctx.strokeStyle='#ad8148';ctx.lineWidth=1;ctx.strokeRect(d.x-d.w/2,d.y-d.h/2,d.w,d.h);
     ctx.font=(mobile?'600 10px':'650 13px')+' sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#65400d';ctx.fillText(d.text,d.x,d.y);
+  }
+  for(const d of visibleFacets){
+    draw([[d.anchor,d.end]],3.5,'#f6f7ee');draw([[d.anchor,d.end]],1.5,'#294d40');
+    ctx.fillStyle='#294d40';ctx.fillRect(d.x-d.w/2,d.y-d.h/2,d.w,d.h);ctx.strokeStyle='#f6f7ee';ctx.lineWidth=1;ctx.strokeRect(d.x-d.w/2,d.y-d.h/2,d.w,d.h);
+    ctx.font=(mobile?'700 9px':'700 11px')+' sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.fillText(d.text,d.x,d.y);
   }
   ctx.textAlign='start';ctx.textBaseline='alphabetic';
 }
@@ -198,6 +261,7 @@ document.addEventListener('view-command', async event => {
   const { command, value } = event.detail || {};
   try {
     if (command === 'view') setView(value);
+    if (command === 'facet') selectFacet(value,{reveal:true});
     if (command === 'layer' && value?.name in layers) {
       layers[value.name] = Boolean(value.enabled);
       syncLayers();
@@ -220,7 +284,10 @@ canvas.addEventListener('pointerup', e => {
   if (!ready || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
   const rect = canvas.getBoundingClientRect(); pointer.set((e.clientX - rect.left) / rect.width * 2 - 1, -(e.clientY - rect.top) / rect.height * 2 + 1);
   raycaster.setFromCamera(pointer, camera); const hit = raycaster.intersectObjects(model.selectable.filter(o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;return true;}), false)[0];
-  emit({ selection: hit?.object.userData.selection || null }); down = null;
+  const selection=hit?.object.userData.selection||null;
+  if(selection?.facetId)selectFacet(selection.facetId,{focus:true});
+  else{selectFacet(null);emit({selection});}
+  down=null;dirty=true;
 });
 canvas.addEventListener('webglcontextlost', event => { event.preventDefault(); ready = false; emit({ error: 'Grafični prikaz se je prekinil. Osveži stran za ponoven ogled.' }); });
 window.addEventListener('resize', resize);
@@ -249,18 +316,18 @@ function tick(now) {
 }
 
 async function start() {
-  site = await response('./site-data.json?v=3'); initPresentation(site);
+  site = await response('./site-data.json?v=4'); initPresentation(site);
   renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, mobile ? 1.5 : 1.8)); renderer.outputColorSpace = T.SRGBColorSpace;
-  renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
+  renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   scene = new T.Scene(); scene.background = new T.Color('#bbcbbd'); scene.fog = new T.FogExp2('#bfcab6', .005);
   camera = new T.PerspectiveCamera(38, 1, .1, 1500);
-  controls = new OrbitControls(camera, canvas); controls.enableDamping = false; controls.minDistance = 5; controls.maxDistance = 200; controls.maxPolarAngle = Math.PI * .48;
+  controls = new OrbitControls(camera, canvas); controls.enableDamping = false; controls.minDistance = 5; controls.maxDistance = 200; controls.maxPolarAngle = Math.PI * .498;
   controls.rotateSpeed = .62; controls.zoomSpeed = .80; controls.panSpeed = .55; controls.addEventListener('change', () => { dirty = true; });
   sun.castShadow = true; sun.shadow.mapSize.setScalar(mobile ? 2048 : 4096);
   Object.assign(sun.shadow.camera, { left: -47, right: 47, top: 47, bottom: -47, near: .5, far: 240 });
-  sun.shadow.bias = -.00007; sun.shadow.normalBias = .018; sun.shadow.camera.updateProjectionMatrix(); scene.add(sun, sun.target, hemi, fill); createSky();
+  sun.shadow.bias = -.00006; sun.shadow.normalBias = .018; sun.shadow.radius = 1.15; sun.shadow.intensity = 1; sun.shadow.camera.updateProjectionMatrix(); scene.add(sun, sun.target, hemi, fill); createSky();
   emit({ loading: 'Sestavljam hišo, streho in izmerjeno okolico …' });
   const loader = new T.TextureLoader();
   const [ortho, vegetation] = await Promise.all([
@@ -274,9 +341,9 @@ async function start() {
     const hdr = new T.DataTexture(exr.data, exr.width, exr.height, T.RGBAFormat, exr.type); hdr.mapping = T.EquirectangularReflectionMapping; hdr.colorSpace = T.LinearSRGBColorSpace; hdr.needsUpdate = true;
     const generator = new T.PMREMGenerator(renderer); scene.environment = generator.fromEquirectangular(hdr).texture; generator.dispose(); hdr.dispose();
   } catch { /* The measured scene remains usable with direct and hemispherical lighting. */ }
-  createLabels(); ready = true; resize(); setView('home', true); updateSun(); render();
+  createLabels(); ready = true; resize(); syncLayers(); setView('home', true); updateSun(); render();
   document.dispatchEvent(new CustomEvent('view-ready', { detail: { metrics: site.metrics } }));
-  window.pletovarjeView = () => ({ ready, view, layers: { ...layers }, date, minutes, position: camera.position.toArray(), target: controls.target.toArray(), sun: sunVector.toArray(), stats: model.stats, render: { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }, panels: site.panels.map(p => ({ id: p.id, size: p.size, center: p.center })) });
+  window.pletovarjeView = () => ({ ready, view, layers: { ...layers }, selectedFacet, visibleFacets:visibleFacets.map(f=>f.text), visibleDimensions:visibleDimensions.map(d=>d.text), date, minutes, position: camera.position.toArray(), target: controls.target.toArray(), sun: sunVector.toArray(), stats: model.stats, render: { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }, panels: site.panels.map(p => ({ id: p.id, size: p.size, center: p.center })) });
   requestAnimationFrame(tick);
 }
 start().catch(error => {

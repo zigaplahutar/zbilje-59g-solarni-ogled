@@ -58,7 +58,7 @@ function panelTexture() {
 export function buildModel(site, orthoTexture, vegetation = null) {
   const root = new T.Group(), house = new T.Group(), panels = new T.Group(), context = new T.Group(), dimensions = new T.Group(), groundDetails = new T.Group();
   root.add(house, panels, context, dimensions, groundDetails); dimensions.visible = false;
-  const g = site.geometry, terrain = site.terrain, selectable = [], labels = [];
+  const g = site.geometry, terrain = site.terrain, selectable = [], labels = [], roofLabels = [], facetMeshes = new Map();
   const normalPlane = p => new T.Vector3(-p[0], -p[1], 1).normalize();
   const material = (color, props = {}) => new T.MeshStandardMaterial({ color, roughness: .8, ...props });
   const noise = surfaceTexture('stucco'), pavingTexture = surfaceTexture('paving');
@@ -213,8 +213,26 @@ export function buildModel(site, orthoTexture, vegetation = null) {
   for(const f of g.facets) {
     const holes=f.id==='S01'?g.dormers.map(d=>d.ring):[];
     const o=slopedSurface(f.ring,f.plane,holes,f.review?uncertain:tileMat);
-    register(o,f.label,f.review?'Površina za pregled.':'Strešna ravnina.',[
+    register(o,f.id,f.review?'Površina za pregled.':'Strešna ravnina.',[
       {label:'Bruto površina',value:fmtLocal(f.areaM2)+' m²'},{label:'Naklon',value:fmtLocal(f.slopeDeg,1)+'°'},{label:'Azimut',value:fmtLocal(f.azimuthDeg,1)+'°'},{label:'Višinski razpon (referenca)',value:fmtLocal(f.eaveM)+'–'+fmtLocal(f.ridgeM)+' m'}]);
+    o.userData.selection.facetId=f.id;
+    facetMeshes.set(f.id,o);
+    // Pick interior anchor points from the same triangles that are rendered, excluding holes.
+    const pos=o.geometry.getAttribute('position'), idx=o.geometry.getIndex(), candidates=[];
+    let weighted=new T.Vector3(), total=0;
+    for(let i=0;i<idx.count;i+=3){
+      const a=new T.Vector3().fromBufferAttribute(pos,idx.getX(i)),b=new T.Vector3().fromBufferAttribute(pos,idx.getX(i+1)),c=new T.Vector3().fromBufferAttribute(pos,idx.getX(i+2));
+      const area=b.clone().sub(a).cross(c.clone().sub(a)).length()*.5;
+      if(area<1e-8)continue;
+      const center=a.clone().add(b).add(c).multiplyScalar(1/3);
+      candidates.push({point:center,area});
+      weighted.addScaledVector(center,area);total+=area;
+    }
+    weighted.divideScalar(total||1);
+    const contains=p=>inRing([p.x,-p.z],f.ring)&&!holes.some(h=>inRing([p.x,-p.z],h));
+    const anchors=[...(contains(weighted)?[weighted]:[]),...candidates.sort((a,b)=>b.area-a.area).slice(0,6).map(c=>c.point)]
+      .map(p=>p.clone().add(new T.Vector3(0,.075,0)));
+    roofLabels.push({id:f.id,text:f.id+' · '+fmtLocal(f.slopeDeg,1)+'°',anchors,area:f.areaM2});
     for(let i=0;i<f.ring.length;i++){
       const a=f.ring[i],b=f.ring[(i+1)%f.ring.length];if(Math.hypot(a[0]-b[0],a[1]-b[1])<.06)continue;
       const za=zAt(f.plane,...a),zb=zAt(f.plane,...b);
@@ -332,7 +350,15 @@ export function buildModel(site, orthoTexture, vegetation = null) {
   }
   }
 
+  const selectedOutline=new T.LineLoop(new T.BufferGeometry(),new T.LineBasicMaterial({color:'#ffca63',depthTest:true,depthWrite:false,transparent:true,opacity:1}));
+  selectedOutline.visible=false;selectedOutline.renderOrder=5;house.add(selectedOutline);
+  function highlightFacet(id){
+    const f=F.get(id);selectedOutline.visible=Boolean(f);
+    if(!f)return;
+    const points=f.ring.map(p=>cv([...p,zAt(f.plane,...p)+.12]));
+    selectedOutline.geometry.dispose();selectedOutline.geometry=new T.BufferGeometry().setFromPoints(points);
+  }
   // Measurement anchors remain in world coordinates; the view draws their screen-space dimension lines.
   for(const m of g.measurements) labels.push({...m, a:cv(m.a), b:cv(m.b), offset:cv(m.offset)});
-  return {root,house,panels,context,ground,groundDetails,dimensions,selectable,labels,center:g.center,terrainAt,stats:{roofPlanes:g.facets.length,dormers:g.dormers.length,panelCount:site.panels.length,...vegetationStats,proceduralFallback:!vegetation}};
+  return {root,house,panels,context,ground,groundDetails,dimensions,selectable,labels,roofLabels,facetMeshes,highlightFacet,center:g.center,terrainAt,stats:{roofPlanes:g.facets.length,dormers:g.dormers.length,panelCount:site.panels.length,...vegetationStats,proceduralFallback:!vegetation}};
 }

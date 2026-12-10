@@ -27,3 +27,22 @@ dialog{border:1px solid #fff8;border-radius:20px;background:#faf9f2;color:var(--
 .dimension-label{font-size:13px;font-weight:700;color:#65400d;border:1px solid #ad8148;background:#fff9e9;padding:5px 8px;z-index:1;box-shadow:0 2px 6px #19100938}
 .data-credit{position:absolute;right:9px;bottom:4px;z-index:6;font-size:9px;color:#294d40;background:#f8f7f0b0;padding:1px 5px;border-radius:3px;text-decoration:none}
 @media(max-width:760px){.dimension-label{font-size:10px;padding:4px 6px}.dimension-halo{stroke-width:4}.dimension-stroke{stroke-width:1.8}.data-credit{font-size:8px;bottom:2px}}
+
+.facet-heading{display:flex;align-items:baseline;justify-content:space-between;margin:22px 0 5px}
+.facet-heading .section-title{margin:0}.facet-heading>span,.facet-hint{font-size:10px;color:#6b7567}
+.facet-hint{margin:0 0 10px}
+.project-facets{display:grid;gap:7px}
+.facet-card{text-align:left;display:block;width:100%;border:1px solid #dfe3d6;border-radius:10px;background:#fcfbf6;padding:10px 11px;color:var(--ink);transition:background .15s,border-color .15s}
+.facet-card:hover,.facet-card[aria-pressed=true]{background:#edf1e8;border-color:#789279}
+.facet-card[aria-pressed=true]{box-shadow:inset 3px 0 #294d40}
+.facet-card-head{display:flex;align-items:baseline;justify-content:space-between;font-size:13px;font-variant-numeric:tabular-nums;gap:6px}
+.facet-card-head strong:first-child{color:#294d40;letter-spacing:.03em}
+.facet-card-data{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:5px;margin-top:8px;font-variant-numeric:tabular-nums}
+.facet-card-data>span{display:flex;flex-direction:column;min-width:0;gap:2px}
+.facet-card-data small{font-size:9px;color:#6b7567;font-weight:450}
+.facet-card-data b{font-size:10px;font-weight:650;white-space:nowrap}
+.facet-review{display:block;color:#8b642b;font-size:9px;margin-top:5px}
+.roof-label{position:absolute;left:0;top:0;z-index:2;pointer-events:auto;background:#294d40f5;color:#fff;border:1px solid #f3f5e9;border-radius:6px;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.25;padding:4px 7px;box-shadow:0 2px 6px #101a1766}
+.roof-label:hover,.roof-label[aria-pressed=true]{background:#c08a33;color:#162a22}
+.roof-leader-halo{stroke:#f6f7ee;stroke-width:3.5}.roof-leader{stroke:#294d40;stroke-width:1.5}
+@media(max-width:760px){.roof-label{font-size:9px;padding:3px 5px}.facet-card-data b{font-size:11px}.facet-card-data small{font-size:10px}}

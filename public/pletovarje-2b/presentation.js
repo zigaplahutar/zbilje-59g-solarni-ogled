@@ -2,14 +2,14 @@ const $ = id => document.getElementById(id);
 const $$ = selector => [...document.querySelectorAll(selector)];
 const number = (value, digits = 1) => new Intl.NumberFormat('sl-SI', {maximumFractionDigits: digits, minimumFractionDigits: digits}).format(value);
 const mobile = matchMedia('(max-width:760px)');
-const layerState = {panels:true, dimensions:false, context:true};
+const layerState = {panels:true, dimensions:true, facets:true, context:true};
 let initialized = false, activeSite = {}, playing = false, touring = false, toastTimer;
 
 function command(command, value) {
   document.dispatchEvent(new CustomEvent('view-command', {detail:{command, value}}));
 }
 function setText(id, value) {const node = $(id); if (node) node.textContent = value;}
-function timeText(minutes) {return `${String(Math.floor(minutes / 60)).padStart(2,'0')}:${String(Math.round(minutes % 60)).padStart(2,'0')}`;}
+function timeText(minutes) {const t=Math.round(minutes);return `${String(Math.floor(t / 60)).padStart(2,'0')}:${String(t % 60).padStart(2,'0')}`;}
 function timezoneLabel(date) {
   try {
     const text = new Intl.DateTimeFormat('en-GB', {timeZone:'Europe/Ljubljana',timeZoneName:'shortOffset'}).format(new Date(`${date}T12:00:00Z`));
@@ -45,6 +45,7 @@ function setLayer(name, enabled, emit = true) {
   if (!(name in layerState)) return;
   layerState[name] = Boolean(enabled);
   $$(`[data-layer="${name}"], [data-layer-shortcut="${name}"]`).forEach(button => button.setAttribute('aria-pressed', String(layerState[name])));
+  if(name==='dimensions') for(const button of $$('[data-layer-shortcut=dimensions]')) { const svg=button.querySelector('svg');button.replaceChildren(svg,document.createTextNode(layerState[name]?'Skrij mere na objektu':'Prikaži mere na objektu')); }
   if (emit) command('layer', {name, enabled:layerState[name]});
 }
 function setPanel(open) {
@@ -112,9 +113,33 @@ function renderPV(site) {
   $('pv-yield-block').hidden=!Number.isFinite(pv.annualKWh);
   if(Number.isFinite(pv.annualKWh))metric('pv-yield',Math.round(pv.annualKWh/10)*10,'kWh/leto');
 }
+function renderFacets(site){
+  const box=$('project-facets');if(!box)return;
+  const facets=site.geometry?.facets||[];
+  const items=facets.map(f=>{
+    const button=document.createElement('button');button.type='button';button.className='facet-card';button.dataset.facet=f.id;button.setAttribute('aria-pressed','false');
+    const head=document.createElement('div');head.className='facet-card-head';
+    const id=document.createElement('strong');id.textContent=f.id;
+    const area=document.createElement('strong');area.textContent=number(f.areaM2,2)+' m²';
+    head.append(id,area);button.append(head);
+    const list=document.createElement('div');list.className='facet-card-data';
+    for(const [label,value] of [['Naklon',number(f.slopeDeg,1)+'°'],['Azimut',number(f.azimuthDeg,1)+'°'],['Višina (ref.)',number(f.eaveM,2)+'–'+number(f.ridgeM,2)+' m']]){
+      const cell=document.createElement('span'),caption=document.createElement('small'),strong=document.createElement('b');
+      caption.textContent=label;strong.textContent=value;cell.append(caption,strong);list.append(cell);
+    }
+    button.append(list);
+    if(f.review){const note=document.createElement('small');note.className='facet-review';note.textContent='Za pregled';button.append(note);}
+    button.addEventListener('click',()=>command('facet',f.id));return button;
+  });
+  box.replaceChildren(...items);
+}
+function highlightFacetCard(id){
+  $$('.facet-card').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.facet===id)));
+}
 function showSelection(selection) {
   const box=$('selection-card');
   if(!selection){box.hidden=true;return;}
+  if(selection.facetId && !mobile.matches && !document.body.classList.contains('panel-hidden')){box.hidden=true;return;}
   box.replaceChildren();
   const title=document.createElement('strong');title.textContent=typeof selection==='string'?selection:String(selection.title??selection.label??selection.name??'Izbrani element');box.append(title);
   if(typeof selection==='object'){
@@ -138,7 +163,7 @@ function toast(message){clearTimeout(toastTimer);setText('toast',message);$('toa
 /** Initialize once with the same project data used by the 3D scene. */
 export function initPresentation(site = {}) {
   activeSite=site;
-  renderMeasurements(site);renderPV(site);
+  renderMeasurements(site);renderPV(site);renderFacets(site);
   if(initialized)return;
   initialized=true;
   setPanel(!mobile.matches);
@@ -183,7 +208,7 @@ export function initPresentation(site = {}) {
     $('fullscreen-button').setAttribute('aria-pressed',String(active));
     $('fullscreen-button').setAttribute('aria-label',active?'Zapri celozaslonski prikaz':'Celozaslonski prikaz');
   });
-  window.addEventListener('keydown',event=>{if(event.key==='Escape'){setPlay(false);setTour(false);showSelection(null);if(mobile.matches)setPanel(false);}});
+  window.addEventListener('keydown',event=>{if(event.key==='Escape'){setPlay(false);setTour(false);showSelection(null);command('facet',null);if(mobile.matches)setPanel(false);}});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){setPlay(false);setTour(false);}});
   document.addEventListener('view-ready',event=>{
     const detail=event.detail||{};
@@ -200,6 +225,13 @@ export function initPresentation(site = {}) {
     if(state.view)$$('[data-view]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.view===state.view)));
     if(state.layers)for(const[name,value]of Object.entries(state.layers))setLayer(name,value,false);
     if('selection'in state)showSelection(state.selection);
+    if('facetId'in state){
+      highlightFacetCard(state.facetId);
+      if(state.facetId && state.focusFacet && !mobile.matches && !document.body.classList.contains('panel-hidden')){
+        if($('tab-project').getAttribute('aria-selected')!=='true')selectTab($('tab-project'));
+        document.querySelector('.facet-card[data-facet="'+state.facetId+'"]')?.scrollIntoView({block:'nearest',behavior:'smooth'});
+      }
+    }
     if('play'in state)setPlay(state.play,false);
     if('tour'in state)setTour(state.tour,false);
     if(state.loading){if(typeof state.loading==='string')setText('loadtext',state.loading);else if(typeof state.loading==='number'){$('load-progress').style.animation='none';$('load-progress').style.width=`${Math.max(0,Math.min(100,state.loading))}%`;}}
