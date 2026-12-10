@@ -1,16 +1,16 @@
 import { T, OrbitControls, EXRLoader, GLTFLoader } from '../assets/three-r180.js';
-import { buildModel, cv } from './model.js';
+import { buildModel, cv } from './model.js?v=2';
 import { solarPosition } from './sun.js';
-import { initPresentation } from './presentation.js';
+import { initPresentation } from './presentation.js?v=2';
 
 const $ = id => document.getElementById(id);
 const emit = detail => document.dispatchEvent(new CustomEvent('view-state', { detail }));
 const mobile = matchMedia('(max-width:760px)').matches;
 const reducedMotion = matchMedia('(prefers-reduced-motion:reduce)').matches;
-let renderer, model, scene, camera, controls, site, points, ready = false, dirty = true;
+let renderer, model, scene, camera, controls, site, ready = false, dirty = true;
 let playing = false, touring = false, tourAngle = 0, lastTime = 0, tween = null;
 let date = '2026-06-21', minutes = 780, view = 'home';
-const layers = { panels: true, dimensions: false, points: false, context: true };
+const layers = { panels: true, dimensions: false, context: true };
 const raycaster = new T.Raycaster(), pointer = new T.Vector2();
 const canvas = $('view');
 const sun = new T.DirectionalLight('#fff1d7', 3.0);
@@ -93,31 +93,10 @@ function setView(name, instant = false) {
 }
 function syncLayers() {
   if (!model) return;
-  model.house.visible = !layers.points; model.panels.visible = layers.panels && !layers.points;
-  model.dimensions.visible = layers.dimensions; model.context.visible = layers.context && !layers.points;
-  model.ground.visible = model.groundDetails.visible = !layers.points;
-  if (points) points.visible = layers.points;
+  model.house.visible = true; model.panels.visible = layers.panels;
+  model.dimensions.visible = layers.dimensions; model.context.visible = layers.context;
+  model.ground.visible = model.groundDetails.visible = true;
   renderer.shadowMap.needsUpdate = true; dirty = true; emit({ layers });
-}
-async function loadPoints() {
-  if (points || !site.pointCloud) return;
-  emit({ message: 'Način LiDAR prikazuje dejanske merjene točke.' });
-  const data = await response(site.pointCloud.url);
-  const positions = [], colors = [], rows = data.points || data;
-  if (Array.isArray(rows)) {
-    for (const p of rows) {
-      positions.push(p[0], p[2], -p[1]);
-      const offset = p.length >= 7 ? 4 : 3;
-      colors.push((p[offset] ?? 180) / 255, (p[offset + 1] ?? 193) / 255, (p[offset + 2] ?? 170) / 255);
-    }
-  } else {
-    for (let i = 0; i < data.positions.length; i += 3) positions.push(data.positions[i], data.positions[i + 2], -data.positions[i + 1]);
-    for (const v of data.colors || []) colors.push(v > 1 ? v / 255 : v);
-  }
-  const geom = new T.BufferGeometry(); geom.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
-  if (colors.length === positions.length) geom.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
-  const mat = new T.PointsMaterial({ size: .15, vertexColors: colors.length === positions.length, color: '#ffffff', sizeAttenuation: true });
-  points = new T.Points(geom, mat); points.name = 'Izvorni LiDAR'; scene.add(points); syncLayers();
 }
 function updateLabels() {
   const width = canvas.clientWidth, height = canvas.clientHeight;
@@ -147,7 +126,7 @@ function screenshot() {
   const scale = w / canvas.clientWidth; ctx.scale(scale, scale);
   ctx.fillStyle = 'rgba(249,249,241,.94)'; ctx.fillRect(22, 22, 340, 82);
   ctx.fillStyle = '#294d40'; ctx.font = '600 23px sans-serif'; ctx.fillText('Pletovarje 2B', 40, 56);
-  ctx.font = '12px sans-serif'; ctx.fillText('LiDAR izmera · 339,07 m² · 3 frčade', 40, 81);
+  ctx.font = '12px sans-serif'; ctx.fillText('11,25 kWp · 25 modulov', 40, 81);
   ctx.fillStyle = 'rgba(249,249,241,.94)'; ctx.fillRect(22, canvas.clientHeight - 48, Math.min(640, canvas.clientWidth - 44), 27);
   ctx.fillStyle = '#3a5142'; ctx.font = '10px sans-serif'; ctx.fillText(`3D predstavitev · LiDAR/POF 2024 · ${date} ${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(Math.round(minutes % 60)).padStart(2, '0')} · Fasade ilustrativne`, 34, canvas.clientHeight - 30);
   image.toBlob(blob => { if (!blob) return; const a = document.createElement('a'); const url = URL.createObjectURL(blob); a.href = url; a.download = 'Pletovarje-2B-3D.png'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }, 'image/png');
@@ -159,7 +138,6 @@ document.addEventListener('view-command', async event => {
     if (command === 'view') setView(value);
     if (command === 'layer' && value?.name in layers) {
       layers[value.name] = Boolean(value.enabled);
-      if (value.name === 'points' && value.enabled) await loadPoints();
       syncLayers();
     }
     if (command === 'sun') { date = value.date; minutes = value.minutes; playing = false; updateSun(); }
@@ -177,9 +155,9 @@ document.addEventListener('view-command', async event => {
 let down = null;
 canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; if (touring || tween) { touring = false; tween = null; emit({ tour: false }); } });
 canvas.addEventListener('pointerup', e => {
-  if (!ready || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5 || layers.points) return;
+  if (!ready || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
   const rect = canvas.getBoundingClientRect(); pointer.set((e.clientX - rect.left) / rect.width * 2 - 1, -(e.clientY - rect.top) / rect.height * 2 + 1);
-  raycaster.setFromCamera(pointer, camera); const hit = raycaster.intersectObjects(model.selectable, false)[0];
+  raycaster.setFromCamera(pointer, camera); const hit = raycaster.intersectObjects(model.selectable.filter(o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;return true;}), false)[0];
   emit({ selection: hit?.object.userData.selection || null }); down = null;
 });
 canvas.addEventListener('webglcontextlost', event => { event.preventDefault(); ready = false; emit({ error: 'Grafični prikaz se je prekinil. Osveži stran za ponoven ogled.' }); });
@@ -209,7 +187,7 @@ function tick(now) {
 }
 
 async function start() {
-  site = await response('./site-data.json'); initPresentation(site);
+  site = await response('./site-data.json?v=2'); initPresentation(site);
   renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, mobile ? 1.5 : 1.8)); renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;

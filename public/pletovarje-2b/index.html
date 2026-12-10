@@ -8,7 +8,7 @@
   <meta name="description" content="Interaktivna 3D predstavitev objekta Pletovarje 2B, Dramlje. LiDAR izmera strehe, okolica in sončne sence.">
   <title>Pletovarje 2B · Solar Studio</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23294d40'/%3E%3Cpath d='M12 34 31 17l19 17M18 29v21h26V29' fill='none' stroke='%23f8f7f0' stroke-width='3' stroke-linejoin='round'/%3E%3Ccircle cx='49' cy='15' r='6' fill='%23ad8148'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=2">
 </head>
 <body>
   <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -43,7 +43,7 @@
     <header class="project-heading">
       <a class="wordmark" href="../" aria-label="Solar Studio, referenčni projekt Zbilje"><span class="brand-mark" aria-hidden="true"><svg><use href="#i-sun"/></svg></span> SOLAR STUDIO <span class="wordmark-separator">/</span> <span class="wordmark-caption">PREDSTAVITEV</span></a>
       <h1>Pletovarje <span>2B</span></h1>
-      <div class="address-line"><span>3222 Dramlje</span><span class="separator-dot"></span><span class="power-badge"><span class="status-dot"></span>Oddaljena izmera</span></div>
+      <div class="address-line"><span>3222 Dramlje</span><span class="separator-dot"></span><span class="power-badge"><span class="status-dot"></span><span id="header-pv">11,25 kWp</span></span></div>
     </header>
 
     <div class="top-tools" role="group" aria-label="Orodja predstavitve">
@@ -54,14 +54,14 @@
     </div>
 
     <aside id="project-panel" class="project-panel glass" aria-label="Podatki o projektu">
-      <button id="sheet-toggle" class="sheet-toggle" aria-expanded="true" aria-controls="panel-body"><span class="sheet-grip" aria-hidden="true"></span><span class="sheet-title">Projekt v številkah <span>339,07 m² · 3 frčade</span></span><svg aria-hidden="true"><use href="#i-chevron"/></svg></button>
+      <button id="sheet-toggle" class="sheet-toggle" aria-expanded="true" aria-controls="panel-body"><span class="sheet-grip" aria-hidden="true"></span><span class="sheet-title">Projekt v številkah <span id="sheet-pv">11,25 kWp · 25 modulov</span></span><svg aria-hidden="true"><use href="#i-chevron"/></svg></button>
       <div class="panel-topline"><span class="eyebrow">TEHNIČNA PREDSTAVITEV</span><button id="panel-close" class="plain-icon" aria-label="Skrij podatke o projektu"><svg><use href="#i-close"/></svg></button></div>
       <div id="panel-body" class="panel-body">
         <div class="panel-tabs" role="tablist" aria-label="Vsebina predstavitve">
           <button role="tab" id="tab-project" aria-controls="content-project" aria-selected="true" tabindex="0">Projekt</button>
           <button role="tab" id="tab-energy" aria-controls="content-energy" aria-selected="false" tabindex="-1">Sončna elektrarna</button>
           <button role="tab" id="tab-measurement" aria-controls="content-measurement" aria-selected="false" tabindex="-1">Izmera</button>
-          <button role="tab" id="tab-sources" aria-controls="content-sources" aria-selected="false" tabindex="-1">Viri</button>
+
         </div>
         <div class="panel-scroll">
           <section id="content-project" role="tabpanel" aria-labelledby="tab-project" tabindex="0">
@@ -71,51 +71,35 @@
               <div><svg><use href="#i-roof"/></svg><strong>256,61 <small>m²</small></strong><span>vodoravna projekcija</span></div>
               <div><svg><use href="#i-house"/></svg><strong>3</strong><span>rekonstruirane frčade</span></div>
             </div>
-            <button id="energy-summary" class="energy-summary" aria-label="Odpri podatke o možnosti projektiranja"><strong>107,94 <small>m²</small></strong><span>Največja strešina S01 · 204,8° <svg><use href="#i-chevron"/></svg></span></button>
-            <h2 class="section-title">Kaj je vključeno</h2>
-            <div class="evidence-list"><div><span class="evidence-dot measured"></span><p><b>Geometrija strehe in teren</b><small>CLSS LiDAR 2024, ortofoto in katastrski obris.</small></p></div><div><span class="evidence-dot measured"></span><p><b>Tri frčade in dvignjeni element</b><small>Ločeno izmerjeni in rekonstruirani elementi.</small></p></div><div><span class="evidence-dot visual"></span><p><b>Okolica in fasada</b><small>Ortofoto, izmerjena vegetacija in približni fasadni detajli.</small></p></div></div>
-            <div class="quiet-callout important-note"><svg><use href="#i-info"/></svg><p><strong>Predhodna izmera.</strong> S05, S08 in stik S02/S05 zahtevajo pregled. Postavitev modulov še ni potrjena.</p></div>
-            <button class="text-link methodology-open">Metodologija in omejitve <svg><use href="#i-chevron"/></svg></button>
+            <button id="energy-summary" class="energy-summary" aria-label="Odpri podatke o sončni elektrarni"><strong id="project-pv-power">11,25 <small>kWp</small></strong><span>Predlagana sončna elektrarna <svg><use href="#i-chevron"/></svg></span></button>
           </section>
           <section id="content-energy" role="tabpanel" aria-labelledby="tab-energy" tabindex="0" hidden>
-            <div class="section-tag"><span></span>PODLAGA ZA PROJEKTIRANJE</div>
-            <h2 class="editorial-title">Od strehe do elektrarne.</h2>
-            <div class="hero-metric energy-metric"><span class="metric-caption">ŠEST GLAVNIH POŠEVNIH RAVNIN</span><div>286,28 <span>m²</span></div><p>Bruto površina, brez odbitkov za ovire in montažne odmike.</p></div>
-            <p class="intro-copy">Za zdaj je prikazana dejanska rekonstruirana streha brez modulov. Njihovo število, moč, položaj in proizvodnja bodo določeni v ločenem projektu SolarEdge Designer.</p>
-            <div class="quiet-callout"><svg><use href="#i-sun"/></svg><p>Uporabite časovni drsnik za geometrijski prikaz senc. Prikaz ne predstavlja izračuna letne proizvodnje ali električnega senčenja celic.</p></div>
-            <h3 class="section-title">Posebej preveriti</h3><div class="evidence-list"><div><span class="evidence-dot visual"></span><p><b>S05 · 51,57 m²</b><small>Skoraj ravna površina z nejasno konstrukcijo in stikom.</small></p></div><div><span class="evidence-dot visual"></span><p><b>S08 · 1,23 m²</b><small>Majhna strešna površina z manjšo podporo odbojev.</small></p></div></div>
+            <p class="panel-kicker">Predlagana postavitev sončne elektrarne.</p>
+            <div class="hero-metric energy-metric"><span class="metric-caption">NAZIVNA MOČ ELEKTRARNE</span><div id="pv-power">11,25 <span>kWp</span></div><p id="pv-count">25 fotonapetostnih modulov</p></div>
+            <div class="metric-pair">
+              <div><svg><use href="#i-panel"/></svg><strong id="pv-module">450 <small>W</small></strong><span>moč posameznega modula</span></div>
+              <div><svg><use href="#i-roof"/></svg><strong>2</strong><span>strešini z moduli</span></div>
+            </div>
+            <div class="energy-summary" id="pv-yield-block"><strong id="pv-yield">12.850 <small>kWh/leto</small></strong><span>Ocenjena letna proizvodnja</span></div>
+            <h2 class="section-title">Razporeditev modulov</h2>
+            <div class="roof-distribution"><div><span class="compass-tag">J / JZ</span><strong id="pv-s01">18 modulov</strong><small>8,10 kWp</small></div><div><span class="compass-tag">V / JV</span><strong id="pv-s04">7 modulov</strong><small>3,15 kWp</small></div></div>
+            <p class="source-note" id="pv-note">Ocena PVGIS (JRC), 14 % sistemskih izgub; lokalno senčenje ni vključeno. Končna postavitev in proizvodnja se preverita pri projektiranju.</p>
           </section>
 
           <section id="content-measurement" role="tabpanel" aria-labelledby="tab-measurement" tabindex="0" hidden>
-            <div class="section-tag"><span></span>GEOMETRIJA IZ PODATKOV</div>
-            <h2 class="editorial-title">Najprej hiša.<br>Potem elektrarna.</h2>
-            <p class="intro-copy">Streha in teren sta rekonstruirana iz geodetskih virov. Vključite mere ali LiDAR točke in si oglejte podlago 3D modela.</p>
-            <div class="measurement-actions"><button class="small-button" data-layer-shortcut="dimensions"><svg><use href="#i-ruler"/></svg>Prikaži mere</button><button class="small-button" data-layer-shortcut="points"><svg><use href="#i-lidar"/></svg>LiDAR točke</button></div>
-            <div class="quiet-callout important-note"><svg><use href="#i-ruler"/></svg><p><strong>Glavne strešine imajo približno 44–45° naklona.</strong> S05 in S08 ter višinski stik S02/S05 zahtevajo dodatno preverjanje.</p></div>
+            <div class="section-tag"><span></span>GEOMETRIJA OBJEKTA</div>
+            <h2 class="editorial-title">Izmera strehe.</h2>
+            <div class="measurement-actions"><button class="small-button" data-layer-shortcut="dimensions" aria-pressed="false"><svg><use href="#i-ruler"/></svg>Prikaži mere na objektu</button></div>
             <div id="measurement-metrics" class="measurement-metrics"><p class="empty-state">Mere bodo prikazane po nalaganju.</p></div>
-            <div id="measurement-quality" class="quality-card" hidden></div>
-            <div id="roof-facets" hidden><h3 class="section-title">Posamezne strešine</h3><div id="roof-facet-list"></div></div>
-            <p id="measurement-note" class="source-note">LiDAR prikazuje stanje ob zajemu. Majhni preboji in detajli fasade niso enako zanesljivo določljivi kot večje strešne ploskve.</p>
-            <h3 class="section-title">Kaj model prikazuje</h3>
-            <div class="evidence-list"><div><span class="evidence-dot measured"></span><p><b>Strešne ploskve in teren</b><small>Geometrija, določena iz merilnih podatkov.</small></p></div><div><span class="evidence-dot document"></span><p><b>Tri frčade</b><small>Ločeno prilagojeni strešni ravnini za vsako frčado.</small></p></div><div><span class="evidence-dot visual"></span><p><b>Fasada, materiali in zasaditev</b><small>Vizualna rekonstrukcija; stopnja potrditve je odvisna od razpoložljivih posnetkov.</small></p></div></div>
-            <button class="text-link methodology-open">Več o natančnosti in metodologiji <svg><use href="#i-chevron"/></svg></button>
           </section>
-
-          <section id="content-sources" role="tabpanel" aria-labelledby="tab-sources" tabindex="0" hidden>
-            <div class="section-tag"><span></span>SLEDLJIVA PREDSTAVITEV</div>
-            <h2 class="editorial-title">Vsak podatek<br>ima svojo podlago.</h2>
-            <div id="additional-sources"></div>
-            <div class="quiet-callout"><svg><use href="#i-sun"/></svg><p><strong>Sonce po lokalnem času.</strong> Prikaz uporablja lokacijo objekta, izbrani datum in časovni pas Europe/Ljubljana. Sence prikazujejo geometrijski odnos sonca do modela.</p></div>
-            <button class="text-link methodology-open">Metodologija in omejitve <svg><use href="#i-chevron"/></svg></button>
-            <p class="source-note end-note">Three.js · licenca MIT. Okoljska osvetlitev Spruit Sunrise, Greg Zaal / Poly Haven · CC0. <a href="./viri.txt" target="_blank" rel="noopener">Podrobni viri in podlaga izmere</a> · <a href="../viri.txt" target="_blank" rel="noopener">Licence prikazovalnika</a></p>
-          </section>
+          <p class="source-note end-note"><a href="./viri.txt" target="_blank" rel="noopener">Viri in licence</a></p>
         </div>
       </div>
     </aside>
 
     <div class="layers glass" role="group" aria-label="Vidnost plasti">
       <button data-layer="dimensions" class="layer-button" aria-pressed="false" title="Pokaži ali skrij izmerjene dimenzije"><svg><use href="#i-ruler"/></svg><span>Mere</span></button>
-      <button data-layer="points" class="layer-button" aria-pressed="false" title="Pokaži ali skrij LiDAR točke"><svg><use href="#i-lidar"/></svg><span>LiDAR</span></button>
+      <button data-layer="panels" class="layer-button" aria-pressed="true" title="Pokaži ali skrij sončne module"><svg><use href="#i-panel"/></svg><span>Moduli</span></button>
       <button data-layer="context" class="layer-button" aria-pressed="true" title="Pokaži ali skrij okolico"><svg><use href="#i-tree"/></svg><span>Okolica</span></button>
     </div>
 
@@ -135,8 +119,7 @@
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
   </main>
 
-  <dialog id="methodology-dialog" aria-labelledby="methodology-title"><button id="methodology-close" class="plain-icon dialog-close" aria-label="Zapri metodologijo"><svg><use href="#i-close"/></svg></button><span class="eyebrow">O PREDSTAVITVI</span><h2 id="methodology-title">Lep prikaz.<br>Jasna podlaga.</h2><p>Predstavitev povezuje izmerjeno geometrijo in vizualno rekonstrukcijo. Model še ni terensko ali projektantsko potrjen.</p><h3>Geometrija strehe in frčad</h3><p>Strešne ravnine in teren izhajajo iz podatkov CLSS 2024. Frčade so izdelane iz dveh ravnin na osnovi lokalnih višinskih odbojev. Zunanji robovi frčad in E1 ostajajo ocenjeni.</p><h3>Nejasne površine</h3><p>S05 je skoraj ravna površina, katere konstrukcija ni potrjena. S08 in višinski stik S02/S05 zahtevata dodatni pregled. Prikaz ne pomeni uporabne površine za fotovoltaiko.</p><h3>Fasada in okolica</h3><p>Okna, materiali, fasada in oblike dreves so ilustrativni. Teren je iz klasificiranih LiDAR točk; okolica temelji na POF, izmerjenih višinah vegetacije in poenostavljenih volumnih sosednjih stavb. Tekstura pod hišo je vizualno očiščena.</p><h3>Sonce in sence</h3><p>Datum in ura določata položaj sonca v časovnem pasu Europe/Ljubljana. Sence so geometrijske, brez električnega izračuna ali vremenskih vplivov. Potrjenih modulov še ni.</p><button id="methodology-done" class="primary-button">Nazaj na predstavitev</button></dialog>
   <noscript><div class="no-script">Za interaktivni 3D ogled omogočite JavaScript v brskalniku.</div></noscript>
-  <script type="module" src="./scene.js"></script>
+  <script type="module" src="./scene.js?v=2"></script>
 </body>
 </html>

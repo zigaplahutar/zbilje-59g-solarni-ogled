@@ -2,7 +2,7 @@ const $ = id => document.getElementById(id);
 const $$ = selector => [...document.querySelectorAll(selector)];
 const number = (value, digits = 1) => new Intl.NumberFormat('sl-SI', {maximumFractionDigits: digits, minimumFractionDigits: digits}).format(value);
 const mobile = matchMedia('(max-width:760px)');
-const layerState = {panels:true, dimensions:false, points:false, context:true};
+const layerState = {panels:true, dimensions:false, context:true};
 let initialized = false, activeSite = {}, playing = false, touring = false, toastTimer;
 
 function command(command, value) {
@@ -101,48 +101,15 @@ function renderMeasurements(site) {
     if (value !== undefined && (!Array.isArray(value) || value.length)) cards.push(measurementCard(label,value,unit,digits));
   }
   if (cards.length) box.replaceChildren(...cards);
-  const pointCount = numericValue(pick(metrics,['pointCount','point_count','roof_point_count','roof_points']));
-  const rmse = numericValue(pick(metrics,['rmseM','rmse_m','roof_rmse_m','plane_rmse_m']));
-  const captureDate = pick(metrics,['captureDate','capture_date','lidar_capture_date']) ?? site.captureDate;
-  const quality = $('measurement-quality');quality.replaceChildren();
-  if (pointCount !== undefined || rmse !== undefined || captureDate) {
-    quality.hidden=false;
-    const heading=document.createElement('strong');heading.textContent='Podlaga za rekonstrukcijo';quality.append(heading);
-    if(pointCount !== undefined){const p=document.createElement('p');p.textContent=`${number(pointCount,0)} LiDAR točk v analiziranem naboru.`;quality.append(p);}
-    if(rmse !== undefined){const p=document.createElement('p');p.textContent=`RMSE prileganja ravnin: ${number(rmse*100,1)} cm.`;quality.append(p);}
-    if(captureDate){const p=document.createElement('p');p.textContent=`Zajem podatkov: ${String(captureDate)}.`;quality.append(p);}
-    const note=document.createElement('small');note.textContent='RMSE opisuje prileganje ravnine točkam, ne absolutne natančnosti vseh strešnih robov.';quality.append(note);
-  }
-  const facets=site.roofFacets ?? site.roof_facets ?? metrics.facets;
-  if(Array.isArray(facets)&&facets.length){
-    const rows=[];
-    for(const facet of facets){
-      const slope=numericValue(pick(facet,['slopeDeg','slope_deg','slope_degrees','tilt_deg']));
-      const area=numericValue(pick(facet,['areaM2','area_m2','surface_area_m2']));
-      const azimuth=numericValue(pick(facet,['azimuthDeg','azimuth_deg','azimuth_degrees']));
-      if(slope===undefined&&area===undefined)continue;
-      const row=document.createElement('div'),title=document.createElement('strong'),detail=document.createElement('span');row.className='facet-row';
-      title.textContent=String(facet.label ?? facet.name ?? facet.id ?? 'Strešina');
-      detail.textContent=[area!==undefined?`${number(area,1)} m²`:null,slope!==undefined?`naklon ${number(slope,1)}°`:null,azimuth!==undefined?`azimut ${number(azimuth,0)}°`:null].filter(Boolean).join(' · ');
-      row.append(title,detail);rows.push(row);
-    }
-    if(rows.length){$('roof-facet-list').replaceChildren(...rows);$('roof-facets').hidden=false;}
-  }
-  if(site.measurementNote || site.measurement_note) setText('measurement-note',site.measurementNote || site.measurement_note);
 }
-function renderSources(site) {
-  const sources=site.sources;
-  if(!Array.isArray(sources))return;
-  const rows=[];
-  for(const [index,source] of sources.entries()){
-    if(!source || typeof source!=='object' || !(source.title || source.name))continue;
-    const row=document.createElement('div'),num=document.createElement('span'),content=document.createElement('div'),title=document.createElement('h3');
-    row.className='source-card';num.className='source-index';num.textContent=String(index+1).padStart(2,'0');title.textContent=String(source.title||source.name);content.append(title);
-    if(source.detail || source.description){const small=document.createElement('small');small.textContent=String(source.detail||source.description);content.append(small);}
-    if(source.url){try{const url=new URL(source.url,location.href);if(url.protocol==='https:' || url.origin===location.origin){const a=document.createElement('a');a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Odpri vir ↗';content.append(a);}}catch{}}
-    row.append(num,content);rows.push(row);
-  }
-  $('additional-sources').replaceChildren(...rows);
+function renderPV(site) {
+  const pv=site.pv;if(!pv)return;
+  const metric=(id,value,unit)=>{const el=$(id);if(!el)return;const small=document.createElement(id==='pv-power'?'span':'small');small.textContent=unit;el.replaceChildren(document.createTextNode(number(value,id==='pv-power'||id==='project-pv-power'?2:0)+' '),small);};
+  metric('pv-power',pv.powerKWp,'kWp');metric('project-pv-power',pv.powerKWp,'kWp');metric('pv-module',pv.modulePowerW,'W');
+  setText('pv-count',pv.count+' fotonapetostnih modulov');setText('sheet-pv',number(pv.powerKWp,2)+' kWp · '+pv.count+' modulov');setText('header-pv',number(pv.powerKWp,2)+' kWp');
+  setText('pv-s01',pv.counts.S01+' modulov');setText('pv-s04',pv.counts.S04+' modulov');
+  $('pv-yield-block').hidden=!Number.isFinite(pv.annualKWh);
+  if(Number.isFinite(pv.annualKWh))metric('pv-yield',Math.round(pv.annualKWh/10)*10,'kWh/leto');
 }
 function showSelection(selection) {
   const box=$('selection-card');
@@ -170,7 +137,7 @@ function toast(message){clearTimeout(toastTimer);setText('toast',message);$('toa
 /** Initialize once with the same project data used by the 3D scene. */
 export function initPresentation(site = {}) {
   activeSite=site;
-  renderMeasurements(site);renderSources(site);
+  renderMeasurements(site);renderPV(site);
   if(initialized)return;
   initialized=true;
   setPanel(!mobile.matches);
@@ -215,17 +182,12 @@ export function initPresentation(site = {}) {
     $('fullscreen-button').setAttribute('aria-pressed',String(active));
     $('fullscreen-button').setAttribute('aria-label',active?'Zapri celozaslonski prikaz':'Celozaslonski prikaz');
   });
-  const dialog=$('methodology-dialog');
-  $$('.methodology-open').forEach(button=>button.addEventListener('click',()=>{setPlay(false);setTour(false);dialog.showModal();}));
-  $('methodology-close').addEventListener('click',()=>dialog.close());
-  $('methodology-done').addEventListener('click',()=>dialog.close());
-  dialog.addEventListener('click',event=>{if(event.target===dialog){const rect=dialog.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)dialog.close();}});
-  window.addEventListener('keydown',event=>{if(event.key==='Escape'){setPlay(false);setTour(false);showSelection(null);if(mobile.matches&&!dialog.open)setPanel(false);}});
+  window.addEventListener('keydown',event=>{if(event.key==='Escape'){setPlay(false);setTour(false);showSelection(null);if(mobile.matches)setPanel(false);}});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){setPlay(false);setTour(false);}});
   document.addEventListener('view-ready',event=>{
     const detail=event.detail||{};
     activeSite={...activeSite,...detail,metrics:{...(activeSite.metrics||{}),...(detail.metrics||{})}};
-    renderMeasurements(activeSite);renderSources(activeSite);
+    renderMeasurements(activeSite);renderPV(activeSite);
     $('loading').hidden=true;document.body.classList.add('view-ready');
     command('sun',{date:$('sun-date').value,minutes:Number($('sun-time').value)});
   });

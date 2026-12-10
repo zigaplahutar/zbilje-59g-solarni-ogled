@@ -80,7 +80,7 @@ export function buildModel(site, orthoTexture, vegetation = null) {
     foliage: material('#63784e', { roughness: .92, side: T.DoubleSide }),
     rail: material('#858b8a', { metalness: .8, roughness: .35 }),
     pvFrame: material('#242c32', { metalness: .75, roughness: .28 }),
-    pvGlass: new T.MeshPhysicalMaterial({ map: panelTexture(), roughness: .24, metalness: .13, clearcoat: .8, clearcoatRoughness: .25 }),
+    pvGlass: new T.MeshPhysicalMaterial({ map: panelTexture(), roughness: .55, metalness: .02, clearcoat: .1, clearcoatRoughness: .65, specularIntensity: .23, envMapIntensity: .25 }),
     line: new T.LineBasicMaterial({ color: '#ba7d2c', depthTest: false }),
   };
   const mesh = (geometry, m, parent = house, name) => {
@@ -270,6 +270,17 @@ export function buildModel(site, orthoTexture, vegetation = null) {
       if(topZ-groundZ>2.05)opening([x+normal[0]*.026,y+normal[1]*.026,groundZ+1.35],1.08,.87,normal);
     }
   }
+  for (const p of site.panels) {
+    const normal = cv(p.normal), u = cv(p.u), v = cv(p.v);
+    const group = new T.Group(); const matrix = new T.Matrix4().makeBasis(u, normal, v); matrix.setPosition(cv(p.center)); group.applyMatrix4(matrix); panels.add(group);
+    const frame = new T.Mesh(new T.BoxGeometry(p.size[0], .030, p.size[1]), mat.pvFrame); frame.castShadow = frame.receiveShadow = true; group.add(frame);
+    const glass = new T.Mesh(new T.BoxGeometry(p.size[0] - .026, .004, p.size[1] - .026), mat.pvGlass); glass.position.y = .017; glass.receiveShadow = true; group.add(glass);
+    for (const t of [-.30, .30]) { const rail = new T.Mesh(new T.BoxGeometry(p.size[0] - .015, .032, .040), mat.rail); rail.position.set(0, -.075, p.size[1] * t); rail.castShadow = true; group.add(rail); }
+    for (const x of [-1, 1]) for (const zz of [-1, 1]) { const clamp = new T.Mesh(new T.BoxGeometry(.040, .028, .055), mat.rail); clamp.position.set(x * (p.size[0] / 2 - .006), .029, zz * p.size[1] * .32); group.add(clamp); }
+    const info={title:'Modul '+p.id,detail:'Predlagana postavitev · '+p.facet,metrics:[{label:'Nazivna moč',value:p.powerW+' W'},{label:'Mere',value:'1.800 × 1.134 mm'}]};
+    frame.userData.selection=glass.userData.selection=info;selectable.push(frame,glass);
+  }
+
   // Context buildings retain measured position and height. Facades remain a quiet backdrop.
   const neighborFacade = material('#c5c6bc'), neighborRoof = material('#555b5a'); neighborFacade.side = T.DoubleSide;
   for (const b of site.buildings || []) {
@@ -326,15 +337,25 @@ export function buildModel(site, orthoTexture, vegetation = null) {
     const points = [cv(a), cv(b)]; const line = new T.Line(new T.BufferGeometry().setFromPoints(points), mat.line); dimensions.add(line);
     const mid = a.map((v, i) => (v + b[i]) / 2);
     labels.push({ position: cv(mid), text: label, group: 'dimensions', kind });
-    const delta = cv(b).sub(cv(a)).normalize(); const side = new T.Vector3().crossVectors(delta, new T.Vector3(0, 1, 0)).normalize().multiplyScalar(.20);
+    const delta = cv(b).sub(cv(a)).normalize(); const side = new T.Vector3().crossVectors(delta, new T.Vector3(0, 1, 0)); if(side.lengthSq()<1e-8)side.set(1,0,0);side.normalize().multiplyScalar(.20);
     for (const p of points) dimensions.add(new T.Line(new T.BufferGeometry().setFromPoints([p.clone().add(side), p.clone().sub(side)]), mat.line));
   }
   const fmt = n => Number(n).toFixed(2).replace('.', ',');
-
+  // Dimensions use measured endpoints, with small visual offsets and witness marks.
   for(const m of g.measurements) measurement(m.a,m.b,m.label);
+  const ridge = g.measurements[0], eave=g.measurements[2];
+  const r=ridge.a.map((v,i)=>(v+ridge.b[i])/2);
+  const e0=eave.a,e1=eave.b, dx=e1[0]-e0[0],dy=e1[1]-e0[1];
+  const t=((r[0]-e0[0])*dx+(r[1]-e0[1])*dy)/(dx*dx+dy*dy);
+  const e=[e0[0]+t*dx,e0[1]+t*dy,0];e[2]=zAt(S1.plane,...e.slice(0,2))+.22;
+  const slope=Math.hypot(r[0]-e[0],r[1]-e[1],r[2]-e[2]);
+  measurement(r,e,fmt(slope)+' m · po strešini');
+  const h=[ridge.a[0],ridge.a[1]],zTop=zAt(S1.plane,...h),zGround=terrainAt(...h);
+  measurement([...h,zGround],[...h,zTop],fmt(zTop-zGround)+' m · nad terenom','height');
   for(const d of g.dormers){
     const [a,b]=d.ring;
-    measurement([...a,zAt(S1.plane,...a)+1.55],[...b,zAt(S1.plane,...b)+1.55],d.id+' · '+fmt(d.width)+' m');
+    const dz=Math.max(...d.facets.map(f=>Math.max(zAt(f.plane,...a),zAt(f.plane,...b))))+.12;
+    measurement([...a,dz],[...b,dz],d.id+' · '+fmt(d.width)+' m');
   }
-  return {root,house,panels,context,ground,groundDetails,dimensions,selectable,labels,center:g.center,terrainAt,stats:{roofPlanes:g.facets.length,dormers:g.dormers.length,panelCount:0,...vegetationStats,proceduralFallback:!vegetation}};
+  return {root,house,panels,context,ground,groundDetails,dimensions,selectable,labels,center:g.center,terrainAt,stats:{roofPlanes:g.facets.length,dormers:g.dormers.length,panelCount:site.panels.length,...vegetationStats,proceduralFallback:!vegetation}};
 }
